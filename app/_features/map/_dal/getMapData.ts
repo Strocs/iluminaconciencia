@@ -1,8 +1,8 @@
 import 'server-only'
 import { cacheLife } from 'next/cache'
-import { getPoints } from '@/_dal/points/getPoints'
+import { getInstruments } from '@/_dal/points/getInstruments'
+import { getInstrumentRoutes } from '@/_dal/points/instrumentRoutes'
 import { sqcDemoMarks } from '../sqc-demo'
-import { groupPreviewMarks } from '../group-preview'
 import type { MapGroup, MapMark } from '../types'
 
 const TOLERANCE_METERS = 5
@@ -84,8 +84,49 @@ async function prepareMapData(marks: MapMark[], toleranceMeters: number) {
   }
 }
 
+const placeNameComparison = new Intl.Collator('es-CL', { sensitivity: 'base' })
+
+function formatStationLocation({ location, commune, region }: Awaited<ReturnType<typeof getInstruments>>[number]) {
+  const regionName = region?.trim().replace(/^regi[oó]n de\s+/i, '')
+  const normalizedRegion = regionName?.replace(/^acatama$/i, 'Atacama').replace(/^valpara[ií]so$/i, 'Valparaíso')
+  const parts: string[] = []
+
+  for (const rawName of [location, commune, normalizedRegion]) {
+    const name = rawName?.trim()
+    if (name && !parts.some((part) => placeNameComparison.compare(part, name) === 0)) parts.push(name)
+  }
+
+  return parts.join(', ') || null
+}
+
 export async function getMapData() {
-  const points = await getPoints()
-  // Both the complete source snapshot and tolerance participate in the processed cache key.
-  return prepareMapData([...points, ...sqcDemoMarks, ...groupPreviewMarks], TOLERANCE_METERS)
+  const instruments = await getInstruments().catch(() => {
+    console.warn('TESS catalog unavailable; showing only SQC demonstrations')
+    return []
+  })
+  const detailHrefs = new Map(getInstrumentRoutes(instruments).map(({ instrument, href }) => [instrument.id, href]))
+  const tessMarks = instruments.map<MapMark>((instrument) => ({
+    id: instrument.id,
+    name: instrument.name,
+    position: instrument.position,
+    instrumentType: instrument.instrumentType,
+    bortleLevel: instrument.bortleLevel,
+    stationInfo: {
+      location: formatStationLocation(instrument),
+      status: instrument.status === 'ON' || instrument.status === 'OFF' ? instrument.status : null,
+      lastUpdate: instrument.lastUpdate,
+      funding: instrument.funding
+    },
+    skyBrightness:
+      instrument.medianMagnitude != null && instrument.medianMagnitude !== 0
+        ? {
+            median: instrument.medianMagnitude,
+            periodStart: instrument.medianPeriodStart,
+            periodEnd: instrument.medianPeriodEnd
+          }
+        : undefined,
+    detailHref: detailHrefs.get(instrument.id)
+  }))
+
+  return prepareMapData([...tessMarks, ...sqcDemoMarks], TOLERANCE_METERS)
 }

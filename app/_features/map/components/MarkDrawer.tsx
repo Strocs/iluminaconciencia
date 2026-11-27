@@ -3,20 +3,31 @@
 import type { RefObject } from 'react'
 import { Button } from '@/_components/Button'
 import { getBortleClass } from '@/_features/bortle/lookup'
-import { MONTHS } from '@/_utils/months'
 import { cn } from '@/_utils/cn'
 import type { MapMark } from '../types'
 import { MapPanelScrollArea } from './MapPanelScrollArea'
 
-function formatSummaryPeriod(period: string) {
-  const monthOnlyPeriod = period.trim().match(/^([a-z]{3,9})\s+(\d{4})$/i)
-  if (monthOnlyPeriod) {
-    const month = MONTHS[monthOnlyPeriod[1].slice(0, 3).toLowerCase()]
-    return month ? `${month} de ${monthOnlyPeriod[2]}` : period
-  }
-  const date = new Date(period)
-  if (Number.isNaN(date.getTime())) return period
-  return new Intl.DateTimeFormat('es-CL', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(date)
+const measurementDateFormat = new Intl.DateTimeFormat('es-CL', {
+  dateStyle: 'medium',
+  timeZone: 'America/Santiago'
+})
+
+const stationUpdateFormat = new Intl.DateTimeFormat('es-CL', {
+  dateStyle: 'medium',
+  timeStyle: 'short',
+  timeZone: 'America/Santiago'
+})
+
+const stationStatusLabels = { ON: 'En línea', OFF: 'Fuera de línea' }
+
+function formatMeasurementPeriod(start: string | null, end: string | null) {
+  if (!start || !end) return null
+
+  const from = Date.parse(start)
+  const to = Date.parse(end)
+  if (!Number.isFinite(from) || !Number.isFinite(to) || from > to) return null
+
+  return measurementDateFormat.formatRange(from, to)
 }
 
 interface MapMarkDrawerProps {
@@ -34,22 +45,10 @@ interface MapMarkDrawerProps {
 function MemberArticle({ mark, selected, floating }: { mark: MapMark; selected: boolean; floating: boolean }) {
   const isCamera = mark.instrumentType === 'SQC'
   const bortle = isCamera ? undefined : getBortleClass(mark.bortleLevel)
-  const equipment = [
-    mark.instrumentType,
-    mark.dataCount == null ? undefined : `${mark.dataCount.toLocaleString('es-CL')} mediciones`,
-    mark.mag == null ? undefined : `${mark.mag.toLocaleString('es-CL', { minimumFractionDigits: 2 })} mag/arcsec²`
-  ]
-    .filter(Boolean)
-    .join(' · ')
-  const summary = [
-    mark.summaryPeriod ? formatSummaryPeriod(mark.summaryPeriod) : undefined,
-    mark.dataPercent == null
-      ? undefined
-      : `${mark.dataPercent.toLocaleString('es-CL', { maximumFractionDigits: 2 })}% de datos`
-  ]
-    .filter(Boolean)
-    .join(' · ')
-  const weather = mark.weather?.trim() ?? ''
+  const brightness = mark.skyBrightness
+  const period = brightness ? formatMeasurementPeriod(brightness.periodStart, brightness.periodEnd) : null
+  const station = mark.stationInfo
+  const lastUpdate = station?.lastUpdate ? Date.parse(station.lastUpdate) : NaN
 
   return (
     <article
@@ -85,20 +84,37 @@ function MemberArticle({ mark, selected, floating }: { mark: MapMark; selected: 
         </div>
       ) : (
         <dl className="grid gap-3 border-b border-border py-4 text-sm/relaxed">
-          {weather && (
+          <div>
+            <dt className="font-semibold text-foreground">Instrumento</dt>
+            <dd>{mark.instrumentType}</dd>
+          </div>
+          {station?.location && (
             <div>
-              <dt className="font-semibold text-foreground">Clima</dt>
-              <dd>{weather}</dd>
+              <dt className="font-semibold text-foreground">Ubicación</dt>
+              <dd>{station.location}</dd>
             </div>
           )}
-          <div>
-            <dt className="font-semibold text-foreground">Equipo y mediciones</dt>
-            <dd>{equipment}</dd>
-          </div>
-          {summary && (
+          {station?.status && (
             <div>
-              <dt className="font-semibold text-foreground">Resumen</dt>
-              <dd>{summary}</dd>
+              <dt className="font-semibold text-foreground">Estado operativo</dt>
+              <dd>{stationStatusLabels[station.status]}</dd>
+            </div>
+          )}
+          {Number.isFinite(lastUpdate) && (
+            <div>
+              <dt className="font-semibold text-foreground">Última actualización informada</dt>
+              <dd>
+                <time dateTime={station?.lastUpdate ?? undefined}>{stationUpdateFormat.format(lastUpdate)}</time>
+              </dd>
+            </div>
+          )}
+          {brightness && (
+            <div>
+              <dt className="font-semibold text-foreground">Mediana del brillo del cielo</dt>
+              <dd>
+                {brightness.median.toLocaleString('es-CL', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}{' '}
+                mag/arcsec²{period && <span className="block">{period}</span>}
+              </dd>
             </div>
           )}
         </dl>
@@ -126,13 +142,14 @@ function MemberArticle({ mark, selected, floating }: { mark: MapMark; selected: 
           </div>
         </div>
       )}
-      {!isCamera && mark.detailHref !== null && (
-        <Button
-          href={mark.detailHref ?? `/medicion/${encodeURIComponent(mark.id)}`}
-          variant="important"
-          size="sm"
-          className="mt-3 w-full"
-        >
+      {!isCamera && station?.funding && (
+        <dl className="pt-3 text-xs text-text">
+          <dt className="font-semibold">Financiamiento</dt>
+          <dd>{station.funding}</dd>
+        </dl>
+      )}
+      {!isCamera && mark.detailHref && (
+        <Button href={mark.detailHref} variant="important" size="sm" className="mt-3 w-full">
           Más información<span className="sr-only"> de {mark.name}</span>
         </Button>
       )}

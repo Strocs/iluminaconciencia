@@ -46,16 +46,35 @@ El DAL consulta `articulos/?format=json` con la misma variable `API_BASE_URL` de
 - **Presentación:** orden por fecha descendente; home muestra las últimas 3 publicaciones y el sidebar las últimas 5. El DAL entrega `publishedAtLabel` con solo mes y año, por ejemplo `junio del 2023`; las tarjetas reciben ese texto ya preparado y mantienen `2023-06-01` en el atributo `datetime`. No se altera el formato de noticias ni el del resumen del mapa.
 - **Meses:** el mapeo existente se comparte desde `app/_utils/months.ts`; [`formatMonthYear()`](../../app/_utils/months.ts) lo reutiliza sin convertir zonas horarias. Ambos DAL entregan sus etiquetas listas para mostrar: las páginas y `PublicationCard` no eligen ni ejecutan formatos.
 
+## Instrumentos: catálogo y consulta por ID
+
+El DAL [`getInstruments.ts`](../../app/_dal/points/getInstruments.ts) consulta `instruments/?format=json` con `API_BASE_URL`. La API devuelve una lista de TESS-W y TESS-4C sin paginación observada; `TESS4C` se normaliza a `TESS-4C`. El esquema valida los campos consumidos y descarta los de contacto y otros campos no utilizados.
+
+| Lectura                          | Identidad de caché          | Tag                    |
+| -------------------------------- | --------------------------- | ---------------------- |
+| `getInstruments()`               | Catálogo sin filtros        | `instruments`          |
+| `getInstrumentById('stars1496')` | ID pasado a `?id=stars1496` | `instrument:stars1496` |
+
+La consulta individual espera una lista de un solo elemento con el mismo ID y devuelve `null` ante `404`. Cada lectura usa `cacheLife('hours')`: 5 minutos de reutilización en el router cliente, revalidación en segundo plano a partir de 1 hora y expiración a partir de 1 día. El timeout de la API es de 10 segundos. Los tags son independientes y no están habilitados en el webhook público.
+
+## Instrumentos: rutas de detalle
+
+Las fichas usan `/medicion/<instrumento>/<punto>`: `tess-w` o `tess-4c` seguido del nombre del catálogo en minúsculas, sin tildes y separado por guiones. El mapa y la tabla construyen sus enlaces con la misma regla que usa la ficha. El ID `stars…` no forma parte de la URL y las rutas anteriores no redirigen.
+
+Si dos instrumentos del mismo tipo generan el mismo nombre de ruta, la ficha ambigua no se publica ni recibe enlaces. Un cambio de nombre en el catálogo puede cambiar la URL.
+
+La ficha resuelve la ruta con el catálogo y consulta los datos ampliados con `getInstrumentById()`. Si la consulta individual no está disponible, conserva el resumen del catálogo sin foto ni últimas lecturas. La foto se muestra solo si la API entrega una URL HTTPS del bucket de fotografías de estaciones; su carga no pasa por el optimizador de imágenes del servidor. La última actualización se presenta en hora de Chile continental y la mediana con su periodo, separada de la última lectura informada. No se generan gráficas ni se muestran datos de contacto.
+
 ## Mapa: agrupaciones procesadas en servidor
 
-El DAL local [`getMapData()`](<../../app/_features/map/_dal/getMapData.ts>) obtiene los puntos compartidos y añade el fixture SQC solo al mapa. La tabla y los detalles conservan el contrato `Point[]` de `getPoints()` sin cámaras de demostración.
+El DAL local [`getMapData()`](../../app/_features/map/_dal/getMapData.ts) usa el catálogo como única fuente para los marcadores y las fichas TESS. Añade las cámaras SQC de demostración, que todavía no tienen una fuente remota. Si el catálogo no se puede leer o validar, el mapa muestra solo las demostraciones SQC; no sustituye los TESS por el snapshot. La tabla conserva sus datos de `getPoints()`; sus enlaces, los del mapa y las fichas se resuelven con el catálogo.
 
-- **Resultado cacheado:** instrumentos completos y grupos geográficos preparados con `use cache`; `cacheLife({ stale: 300, revalidate: 604800, expire: 2592000 })`. La fuente completa y la tolerancia son argumentos de la función cacheada: un snapshot distinto o una tolerancia distinta no reutilizan una agrupación incompatible. Next incluye también la identidad del build.
+- **Resultado cacheado:** marcadores y grupos geográficos preparados con `use cache`; `cacheLife({ stale: 300, revalidate: 604800, expire: 2592000 })`. Los marcadores proyectados y la tolerancia son argumentos de la función cacheada: si cambian, no reutilizan una agrupación incompatible. Next incluye también la identidad del build.
 - **Agrupación:** tolerancia inclusiva de 5 metros entre todos los integrantes, orden por ID y asignación al primer grupo compatible. No se unen cadenas transitivas cuyo diámetro exceda 5 metros ni se modifican las coordenadas originales. Una coincidencia de cuatro integrantes compatibles produce un error explícito con sus IDs; no se trunca la fuente ni se inventa una presentación para más de tres.
 - **Cliente:** filtra integrantes de grupos ya preparados, sin calcular distancias ni reagrupar. Dos o tres visibles conservan composición; uno recupera el marcador individual; cero eliminan el marcador y cierran su panel. El contador cuenta instrumentos, no grupos; SQC no participa del filtro Bortle.
-- **Vigencia:** sin nuevo tag público ni cambios al webhook. El snapshot y el fixture se actualizan mediante despliegue; los tiempos de caché no convierten esos archivos locales en una fuente en vivo.
+- **Vigencia:** la caché del catálogo se gestiona por separado de la agrupación. El snapshot y los fixtures se actualizan mediante despliegue.
 
-La composición, selección y accesibilidad del panel se describen en el [módulo del mapa](<../../app/_features/map/README.md>). Lint, typecheck y build no sustituyen la revisión visual ni de interacción, que corresponde al usuario.
+La composición, selección y accesibilidad del panel se describen en el [módulo del mapa](../../app/_features/map/README.md). Lint, typecheck y build no sustituyen la revisión visual ni de interacción, que corresponde al usuario.
 
 ## API de revalidación por tags
 

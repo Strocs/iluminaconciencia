@@ -18,7 +18,7 @@ El DAL obtiene respuestas de la API y las valida con Zod. La presentación recib
 | `layout.tsx`                                   | Estructura compartida que envuelve las páginas descendientes mediante `children`. Next la aplica automáticamente. |
 | `route.ts`                                     | Endpoint HTTP con exports por método, como `POST`; no es una pantalla.                                            |
 | `(site)`, `(home)`, `(proyecto)`               | Grupos organizativos. Los nombres entre paréntesis no agregan segmentos a la URL.                                 |
-| `[slug]`, `[punto-id]`                         | Segmentos variables de una URL. Los valores se reciben en `params`.                                               |
+| `[slug]`, `[instrumento]`, `[punto]`           | Segmentos variables de una URL. Los valores se reciben en `params`.                                               |
 | `_components/`                                 | Presentación local; no crea rutas públicas.                                                                       |
 | `_features/`                                   | Módulos funcionales que reúnen composición, lógica y sus componentes internos.                                    |
 | `_dal/`                                        | Acceso a datos y sus contratos.                                                                                   |

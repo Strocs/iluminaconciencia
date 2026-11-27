@@ -1,11 +1,20 @@
 import Link from 'next/link'
+import { getInstruments } from '@/_dal/points/getInstruments'
 import { getPoints } from '@/_dal/points/getPoints'
+import { getInstrumentRoutes } from '@/_dal/points/instrumentRoutes'
 import { SectionHeading } from '@/_components/SectionHeading'
 import { Breadcrumbs } from '../../_components/Breadcrumbs'
 import { DefaultSidebar } from '../../_features/sidebar'
 
 export default async function TablaDeDatosPage() {
-  const points = await getPoints()
+  const [points, instruments] = await Promise.all([
+    getPoints(),
+    getInstruments().catch(() => {
+      console.warn('TESS catalog unavailable; showing the data table without instrument links')
+      return []
+    })
+  ])
+  const detailHrefs = new Map(getInstrumentRoutes(instruments).map(({ instrument, href }) => [instrument.id, href]))
 
   return (
     <div className="grid grid-cols-1 gap-10">
@@ -44,21 +53,25 @@ export default async function TablaDeDatosPage() {
               </tr>
             </thead>
             <tbody>
-              {points.map((point) => (
-                <tr className="border-b border-border" key={point.id}>
-                  <th className="p-3 font-medium" scope="row">
-                    <Link
-                      className="text-primary underline underline-offset-4"
-                      href={`/medicion/${encodeURIComponent(point.id)}`}
-                    >
-                      {point.name}
-                    </Link>
-                  </th>
-                  <td className="p-3">{point.instrumentType}</td>
-                  <td className="p-3">{point.bortleLevel ?? 'Sin datos'}</td>
-                  <td className="p-3">{point.dataCount?.toLocaleString('es-CL') ?? 'Sin datos'}</td>
-                </tr>
-              ))}
+              {points.map((point) => {
+                const detailHref = detailHrefs.get(point.id)
+                return (
+                  <tr className="border-b border-border" key={point.id}>
+                    <th className="p-3 font-medium" scope="row">
+                      {detailHref ? (
+                        <Link className="text-primary underline underline-offset-4" href={detailHref}>
+                          {point.name}
+                        </Link>
+                      ) : (
+                        point.name
+                      )}
+                    </th>
+                    <td className="p-3">{point.instrumentType}</td>
+                    <td className="p-3">{point.bortleLevel ?? 'Sin datos'}</td>
+                    <td className="p-3">{point.dataCount?.toLocaleString('es-CL') ?? 'Sin datos'}</td>
+                  </tr>
+                )
+              })}
             </tbody>
           </table>
         </div>

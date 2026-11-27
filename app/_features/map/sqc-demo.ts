@@ -18,11 +18,5 @@ export const sqcDemoMarks: MapMark[] = [
   instrumentType: 'SQC',
   position: { lat, lng },
   demoLocation: city as MapMark['demoLocation'],
-  bortleLevel: null,
-  mag: null,
-  dataCount: null,
-  dataPercent: null,
-  summaryPeriod: null,
-  detailUrl: null,
-  weather: null
+  bortleLevel: null
 }))

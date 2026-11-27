@@ -26,15 +26,15 @@ La capa omite costas y límites entre regiones. La [documentación del conjunto]
 
 ## Flujo de datos
 
-| Módulo                         | Responsabilidad                                                                                              |
-| ------------------------------ | ------------------------------------------------------------------------------------------------------------ |
-| `_dal/getMapData.ts`           | Obtener `getPoints()` y los fixtures locales; cachear instrumentos y grupos completos. Solo servidor.        |
-| `store/MapFilterStore.ts`      | Aplicar el filtro existente de tipo y Bortle; derivar integrantes visibles sin reagrupar. SQC ignora Bortle. |
-| `components/MapCanvas.tsx`     | Crear un `Marker` geográfico por grupo visible; conservar la restauración por `mapGeneration`.               |
-| `components/GroupFigure.tsx`   | Ampliar y separar los mismos botones del grupo cerrado hasta posiciones individuales.                        |
-| `components/MapMarkButton.tsx` | Compartir forma, contenido, borde y estados visuales entre marcadores individuales e integrantes de grupos.  |
-| `hooks/useMapOverlays.ts`      | Coordinar selección única, cierre, teclado y restauración de foco.                                           |
-| `components/MarkDrawer.tsx`    | Mostrar todas las fichas visibles en una región con scroll y un solo control de cierre.                      |
+| Módulo                         | Responsabilidad                                                                                               |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------- |
+| `_dal/getMapData.ts`           | Preparar los marcadores TESS del catálogo, añadir las demostraciones SQC y cachear los grupos. Solo servidor. |
+| `store/MapFilterStore.ts`      | Aplicar el filtro existente de tipo y Bortle; derivar integrantes visibles sin reagrupar. SQC ignora Bortle.  |
+| `components/MapCanvas.tsx`     | Crear un `Marker` geográfico por grupo visible; conservar la restauración por `mapGeneration`.                |
+| `components/GroupFigure.tsx`   | Ampliar y separar los mismos botones del grupo cerrado hasta posiciones individuales.                         |
+| `components/MapMarkButton.tsx` | Compartir forma, contenido, borde y estados visuales entre marcadores individuales e integrantes de grupos.   |
+| `hooks/useMapOverlays.ts`      | Coordinar selección única, cierre, teclado y restauración de foco.                                            |
+| `components/MarkDrawer.tsx`    | Mostrar todas las fichas visibles en una región con scroll y un solo control de cierre.                       |
 
 El DAL ordena por ID sin alterar los registros y asigna cada instrumento al primer grupo compatible con todos sus integrantes. La distancia usa Haversine y el límite es inclusivo. Una cadena A–B–C no forma un grupo si A–C supera 5 metros. El anclaje es la posición del primer integrante estable; al quedar uno visible, se usa su posición original.
 
@@ -52,15 +52,13 @@ El apilamiento se aplica al contenedor de cada `Marker`: grupos completos (`z-in
 
 El mapa mantiene una vista plana y el norte fijo: `maxPitch={0}`, `dragRotate={false}` y `touchPitch={false}` bloquean la inclinación y el giro con mouse. Al cargar cada instancia se desactiva también la rotación táctil y por teclado, sin deshabilitar el desplazamiento, el zoom por teclado ni el gesto de pinza. La carga diferida, los controles de zoom y la conservación del mapa colapsado mantienen sus mecanismos existentes. La política e identidad de caché se detallan en la [guía de datos](../../../docs/guides/data-and-revalidation.md#mapa-agrupaciones-procesadas-en-servidor).
 
-## Fixture temporal de tres instrumentos
+## Datos del panel y ampliación
 
-`group-preview.ts` contiene tres registros exclusivos del mapa en latitud `-30.29`, longitud `-70.39`, al sureste del par Nómade y fuera de su tolerancia de 5 m. Comparten coordenadas para formar un grupo independiente de TESS-4C, TESS-W y SQC. Sus IDs estables son `map-preview-tess-4c`, `map-preview-tess-w` y `map-preview-sqc`. La cámara conserva Bortle y magnitud nulos.
+El panel de cada TESS muestra datos del catálogo: nombre, tipo, Bortle y mediana del brillo con su periodo cuando está disponible. Las medianas iguales a cero se omiten hasta confirmar su significado con el proveedor. El mapa conserva únicamente las cámaras de demostración de `sqc-demo.ts` mientras no exista una fuente SQC. El enlace de detalle usa `/medicion/<instrumento>/<punto>`; se omite si el nombre normalizado colisiona con otro del mismo tipo.
 
-`getMapData()` incorpora estos registros antes de `prepareMapData()`: la fuente completa continúa formando parte de la clave del resultado cacheado. No cambian el snapshot compartido, las rutas de detalle ni el fixture anterior `sqc-demo.ts`. Con la fuente actual, los 37 fotómetros y 10 cámaras previos pasan a 39 fotómetros y 11 cámaras, 50 instrumentos en total; `pointCount` y `demoCount` se derivan de los tipos presentes y el contador filtrado sigue contando instrumentos.
-
-El campo local opcional `detailHref` conserva el enlace `/medicion/<id>` cuando está ausente. Un valor `null` omite el botón sin mostrar mensajes alternativos; los tres registros temporales lo declaran porque no tienen una ruta real de detalle. Las etiquetas de demostración heredadas de las cámaras con `demoLocation` no se añaden a la nueva SQC.
-
-Para retirar el caso temporal, eliminar su importación e incorporación en `getMapData()` y retirar `group-preview.ts`; los contadores derivados se ajustan sin modificar el algoritmo. La interfaz no añade banners, leyendas ni avisos para este fixture.
+- **Ubicación y operación:** la ficha usa el catálogo en caché, sin consultas al abrirse. Muestra localidad, comuna y región sin repetir nombres; corrige las variantes de región conocidas. El estado operativo usa `ON` / `OFF`, no `active`. La fecha y hora de la última actualización informada se presentan en hora de Chile continental. Los campos ausentes se omiten y el financiamiento se presenta como información secundaria.
+- **Datos exclusivos del detalle:** las series históricas, imágenes y telemetría se reservan para la página del instrumento. El panel no usa `getInstrumentById()`.
+- **Cobertura y cantidad de mediciones:** el contrato actual no las incluye. Solo se mostrarán cuando una fuente las entregue con su periodo y significado. No se reutilizan los datos del snapshot en el panel.
 
 ## Límites de verificación
 
