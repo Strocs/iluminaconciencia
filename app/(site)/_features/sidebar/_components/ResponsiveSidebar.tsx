@@ -1,11 +1,17 @@
 'use client'
 
 import { useCallback, useId, useRef, useState, type MouseEvent, type ReactNode } from 'react'
+import { Button } from '@/_components/Button'
 
 const controlClass =
   'flex size-12 cursor-pointer items-center justify-center rounded-full border border-border bg-background text-primary shadow-lg transition-colors hover:bg-primary hover:text-background focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent motion-reduce:transition-none'
 
-export function ResponsiveSidebar({ children }: { children: ReactNode }) {
+type ResponsiveSidebarProps = {
+  children: ReactNode
+  inlineMobileTrigger?: { label: string; render: (entry: ReactNode) => ReactNode }
+}
+
+export function ResponsiveSidebar({ children, inlineMobileTrigger }: ResponsiveSidebarProps) {
   const dialog = useRef<HTMLDialogElement>(null)
   const trigger = useRef<HTMLButtonElement>(null)
   const restoreFocus = useRef(true)
@@ -22,6 +28,14 @@ export function ResponsiveSidebar({ children }: { children: ReactNode }) {
     desktop.addEventListener('change', closeOnDesktop)
     return () => desktop.removeEventListener('change', closeOnDesktop)
   }, [])
+
+  function openPanel() {
+    restoreFocus.current = true
+    const panel = dialog.current
+    if (!panel) return
+    panel.showModal()
+    setOpen(true)
+  }
 
   function close() {
     dialog.current?.close()
@@ -47,6 +61,20 @@ export function ResponsiveSidebar({ children }: { children: ReactNode }) {
 
   return (
     <>
+      {inlineMobileTrigger?.render(
+        <Button
+          as="btn"
+          size="sm"
+          ref={trigger}
+          aria-haspopup="dialog"
+          aria-expanded={open}
+          aria-controls={id}
+          className="min-h-9 2xl:hidden"
+          onClick={openPanel}
+        >
+          {inlineMobileTrigger.label}
+        </Button>
+      )}
       <aside
         aria-label="Explora otras secciones"
         className="hidden min-w-0 space-y-10 border-l border-border/40 pl-6 2xl:sticky 2xl:top-24 2xl:col-start-2 2xl:block 2xl:self-start"
@@ -54,34 +82,30 @@ export function ResponsiveSidebar({ children }: { children: ReactNode }) {
         {children}
       </aside>
       <div className="fixed right-[max(1rem,env(safe-area-inset-right))] bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 flex flex-col gap-3 2xl:hidden">
-        <button
-          ref={trigger}
-          type="button"
-          aria-label="Abrir panel lateral"
-          aria-haspopup="dialog"
-          aria-expanded={open}
-          aria-controls={id}
-          className={controlClass}
-          onClick={() => {
-            restoreFocus.current = true
-            const panel = dialog.current
-            if (!panel) return
-            panel.showModal()
-            setOpen(true)
-          }}
-        >
-          <svg
-            viewBox="0 0 24 24"
-            className="size-6"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            aria-hidden="true"
+        {!inlineMobileTrigger && (
+          <button
+            ref={trigger}
+            type="button"
+            aria-label="Abrir panel lateral"
+            aria-haspopup="dialog"
+            aria-expanded={open}
+            aria-controls={id}
+            className={controlClass}
+            onClick={openPanel}
           >
-            <rect x="3" y="4" width="18" height="16" rx="2" />
-            <path d="M15 4v16M6 9h6M6 13h6" />
-          </svg>
-        </button>
+            <svg
+              viewBox="0 0 24 24"
+              className="size-6"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              aria-hidden="true"
+            >
+              <rect x="3" y="4" width="18" height="16" rx="2" />
+              <path d="M15 4v16M6 9h6M6 13h6" />
+            </svg>
+          </button>
+        )}
         <button
           type="button"
           aria-label="Volver al inicio de la página"
