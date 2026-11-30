@@ -19,7 +19,7 @@ Ruta: `/medicion/tabla-de-datos`. Aprobación: «perfecto, sí procede.»
 ## Tasks
 
 - T1 — Catálogo, filas y estados de servidor · S1–S3, S7–S9 · writer → checks → verify → revisión nativa cerrada · commit `f4c2a2d`.
-- T2 — Orden, filtros, datos técnicos y desplazamiento · S2–S7, S9–S11 · reabierta: adaptación de Comparador de estaciones → comprobación funcional y visual · implementación anterior en `53e19b3`; nuevo commit pendiente.
+- T2 — Orden, filtros, datos técnicos y desplazamiento · S2–S7, S9–S11 · reabierta: adaptación de Comparador de estaciones → comprobación funcional y visual · implementación anterior en `53e19b3`; adaptación en `8273057` y sidebar compartido en `45ce8c0`.
 - T3 — Retiro del snapshot legado sin consumidores · S1, S8, S9 · inline → verificación de referencias · commit `ee521b8`.
 
 ## Log
@@ -44,3 +44,4 @@ Ruta: `/medicion/tabla-de-datos`. Aprobación: «perfecto, sí procede.»
 - L16 — Captura de la barra al borde del viewport. «añade una separación ahí, es posible? que no quede pegado al bottom del VP, pero toda la tabla, no solo el scrollbar». La franja inferior pertenece al límite visible de la tabla completa, no solo al control; no se limita la altura o el scroll vertical de la página.
 - L17 — La revisión independiente confirmó el contrato compartido del sidebar; `/medicion` conservó índice, activador predeterminado, Escape y retorno de foco en Chromium. El cambio compartido quedó en `45ce8c0`, riesgo 3. La revisión nativa de ese candidato fue declinada; no se abrió linaje y no se reintentó.
 - L18 — Lint, typecheck, diff y build aislado: salida 0. Chromium confirmó en 1680/390 px 37 filas y 15 columnas, sin desbordamiento horizontal de toda la página ni scroll vertical interno. La única barra queda fija, sincroniza en ambos sentidos y hay 16 px debajo de todo el borde, sin filas visibles en esa franja. Búsqueda sin tildes, limpieza, orden y retorno de foco pasaron. El punto verde pulsa solo en línea y respeta movimiento reducido; el gris permanece fijo. Sin Playwright, archivos de tests, instalaciones ni cambios al servidor de desarrollo preexistente.
+- L19 — `8273057`: adaptación de Comparador de estaciones, filtros del mapa, `TextLink`, referencia interna de Bortle e indicadores de estado. Evaluación RDD media, sin revisión requerida para este commit de ruta; el resultado aparte del sidebar se conserva en L17.
