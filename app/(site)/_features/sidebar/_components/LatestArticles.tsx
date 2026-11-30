@@ -4,13 +4,20 @@ import { SidebarSection } from './SidebarSection'
 import Link from 'next/link'
 
 export async function LatestArticles() {
-  const articles = await getArticles()
-  const latestArticles = articles.toSorted((a, b) => b.publishedAt.localeCompare(a.publishedAt)).slice(0, 5)
+  const articles = await getArticles().catch((error: unknown) => {
+    console.warn('Failed to load latest articles for the sidebar', error)
+    return null
+  })
+  const latestArticles = articles?.toSorted((a, b) => b.publishedAt.localeCompare(a.publishedAt)).slice(0, 5)
+  const fallbackMessage =
+    articles === null
+      ? 'No se pudieron cargar los últimos artículos.'
+      : 'No hay publicaciones disponibles por el momento.'
 
   return (
     <SidebarSection title="Últimos artículos" href="/articulos" linkLabel="Ver todos los artículos">
-      {latestArticles.length === 0 ? (
-        <p className="mt-4 text-sm text-text">No hay publicaciones disponibles por el momento.</p>
+      {!latestArticles?.length ? (
+        <p className="mt-4 text-sm text-text">{fallbackMessage}</p>
       ) : (
         <ul className="mt-4 space-y-1">
           {latestArticles.map((article) => (

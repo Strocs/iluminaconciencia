@@ -46,6 +46,10 @@ El DAL consulta `articulos/?format=json` con la misma variable `API_BASE_URL` de
 - **Presentación:** orden por fecha descendente; home muestra las últimas 3 publicaciones y el sidebar las últimas 5. El DAL entrega `publishedAtLabel` con solo mes y año, por ejemplo `junio del 2023`; las tarjetas reciben ese texto ya preparado y mantienen `2023-06-01` en el atributo `datetime`. No se altera el formato de noticias ni el del resumen del mapa.
 - **Meses:** el mapeo existente se comparte desde `app/_utils/months.ts`; [`formatMonthYear()`](../../app/_utils/months.ts) lo reutiliza sin convertir zonas horarias. Ambos DAL entregan sus etiquetas listas para mostrar: las páginas y `PublicationCard` no eligen ni ejecutan formatos.
 
+## Publicaciones en barras laterales
+
+Cada bloque de noticias o artículos de la barra lateral gestiona por separado los fallos de su consulta. Si la consulta falla, el bloque informa que no pudo cargar las publicaciones sin interrumpir el contenido principal, la navegación de la barra ni el otro bloque. Una respuesta vacía válida conserva el mensaje de ausencia de publicaciones. Este manejo no modifica el DAL, la caché ni las consultas del contenido principal.
+
 ## Instrumentos: catálogo y consulta por ID
 
 El DAL [`getInstruments.ts`](../../app/_dal/points/getInstruments.ts) consulta `instruments/?format=json` con `API_BASE_URL`. La API devuelve una lista de TESS-W y TESS-4C sin paginación observada; `TESS4C` se normaliza a `TESS-4C`. El esquema valida los campos consumidos y descarta los de contacto y otros campos no utilizados.

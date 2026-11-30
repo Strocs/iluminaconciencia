@@ -4,13 +4,18 @@ import { BrandStarIcon } from '@/_components/BrandStarIcon'
 import { SidebarSection } from './SidebarSection'
 
 export async function LatestNews() {
-  const news = await getNews()
-  const latestNews = news.slice(0, 5)
+  const news = await getNews().catch((error: unknown) => {
+    console.warn('Failed to load latest news for the sidebar', error)
+    return null
+  })
+  const latestNews = news?.slice(0, 5)
+  const fallbackMessage =
+    news === null ? 'No se pudieron cargar las últimas noticias.' : 'No hay publicaciones disponibles por el momento.'
 
   return (
     <SidebarSection title="Últimas noticias" href="/noticias" linkLabel="Ver todas las noticias">
-      {latestNews.length === 0 ? (
-        <p className="mt-4 text-sm text-text">No hay publicaciones disponibles por el momento.</p>
+      {!latestNews?.length ? (
+        <p className="mt-4 text-sm text-text">{fallbackMessage}</p>
       ) : (
         <ul className="mt-4 space-y-1">
           {latestNews.map((item) => (
