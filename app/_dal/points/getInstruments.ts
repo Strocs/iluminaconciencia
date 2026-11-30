@@ -44,8 +44,22 @@ const instrumentSchema = z
     bortleLevel: instrument.bortle_level
   }))
 
+const telemetrySchema = z
+  .object({
+    last_magnitude: z.number().nullish().catch(null),
+    last_ambient_temperature: z.number().nullish().catch(null),
+    last_sky_temperature: z.number().nullish().catch(null)
+  })
+  .transform((telemetry) => ({
+    lastMagnitude: telemetry.last_magnitude === 0 ? null : (telemetry.last_magnitude ?? null),
+    ambientTemperature: telemetry.last_ambient_temperature ?? null,
+    skyTemperature: telemetry.last_sky_temperature ?? null
+  }))
+
+const instrumentWithTelemetrySchema = instrumentSchema.and(telemetrySchema)
+
 const catalogSchema = z
-  .array(instrumentSchema)
+  .array(instrumentWithTelemetrySchema)
   .refine(
     (instruments) => new Set(instruments.map(({ id }) => id)).size === instruments.length,
     'Instrument IDs must be unique'
@@ -63,20 +77,8 @@ function getStationImageUrl(value: string | null | undefined) {
     : null
 }
 
-const instrumentDetailSchema = instrumentSchema.and(
-  z
-    .object({
-      image: z.string().nullish().catch(null),
-      last_magnitude: z.number().nullish().catch(null),
-      last_ambient_temperature: z.number().nullish().catch(null),
-      last_sky_temperature: z.number().nullish().catch(null)
-    })
-    .transform((detail) => ({
-      imageUrl: getStationImageUrl(detail.image),
-      lastMagnitude: detail.last_magnitude === 0 ? null : (detail.last_magnitude ?? null),
-      ambientTemperature: detail.last_ambient_temperature ?? null,
-      skyTemperature: detail.last_sky_temperature ?? null
-    }))
+const instrumentDetailSchema = instrumentWithTelemetrySchema.and(
+  z.object({ image: z.string().nullish().catch(null) }).transform(({ image }) => ({ imageUrl: getStationImageUrl(image) }))
 )
 
 function fetchInstruments(starId?: string) {

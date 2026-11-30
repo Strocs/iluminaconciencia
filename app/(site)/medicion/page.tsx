@@ -103,7 +103,7 @@ export default function MedicionPage() {
                 <h3 className="font-heading text-2xl text-foreground">TESS-4C</h3>
                 <p>
                   Los TESS-4C también forman parte de los instrumentos presentes en la red. En la tabla de datos puedes
-                  identificar qué puntos utilizan este equipo y consultar sus registros por ubicación.
+                  identificar qué puntos utilizan este equipo y consultar su ubicación.
                 </p>
               </div>
             </div>
@@ -153,10 +153,10 @@ export default function MedicionPage() {
                   </p>
                 </li>
                 <li className="space-y-2">
-                  <h3 className="font-heading text-xl text-foreground">3. Consultar los registros</h3>
+                  <h3 className="font-heading text-xl text-foreground">3. Consultar los puntos de medición</h3>
                   <p>
-                    La tabla de la red reúne los puntos de medición y sus instrumentos. Cada ficha permite consultar la
-                    información disponible del lugar y explorar los registros asociados a ese punto.
+                    La tabla de la red reúne los puntos, sus instrumentos y los valores de resumen disponibles. Cada
+                    ficha muestra información del lugar y, cuando se dispone de ellas, las últimas lecturas informadas.
                   </p>
                 </li>
               </ol>
@@ -193,25 +193,12 @@ export default function MedicionPage() {
               </div>
             </div>
             <div className="space-y-3">
-              <h3 className="font-heading text-xl text-foreground">Qué nos dicen los registros</h3>
+              <h3 className="font-heading text-xl text-foreground">Cómo leer el resumen de la red</h3>
               <div className="grid gap-6 md:grid-cols-2 md:gap-8">
                 <p>
-                  La cantidad de datos indica cuántos registros se reúnen. Para describir un conjunto de observaciones
-                  también se utilizan la{' '}
-                  <InfoPopover label="Qué significa magnitud media" trigger="magnitud media">
-                    <p>
-                      Es el promedio de los valores de magnitud de un conjunto de registros. Resume el período
-                      considerado, pero puede ocultar diferencias entre noches y no representa cada observación.
-                    </p>
-                  </InfoPopover>{' '}
-                  y la{' '}
-                  <InfoPopover label="Qué significa desviación estándar" trigger="desviación estándar">
-                    <p>
-                      Es una medida de la dispersión de los valores respecto de su media. No equivale por sí sola al
-                      error del instrumento ni explica la causa de las variaciones.
-                    </p>
-                  </InfoPopover>
-                  . Un promedio resume el conjunto, pero no muestra por sí solo cómo varía el cielo entre noches.
+                  La tabla muestra como «Magnitud media» el valor de resumen que informa el catálogo para cada punto.
+                  Ese valor no muestra cómo varía el brillo del cielo entre noches. La tabla no incluye series
+                  históricas ni un conteo de observaciones.
                 </p>
                 <p>
                   Para interpretar una medición, considera su ubicación, el período observado y las condiciones del
@@ -276,8 +263,8 @@ export default function MedicionPage() {
             <div className="grid items-start gap-8 md:grid-cols-2">
               <div className="space-y-5">
                 <p>
-                  La tabla reúne los puntos publicados y sus instrumentos. Abre la ficha de un punto para conocer su
-                  ubicación y los registros disponibles.
+                  La tabla reúne los puntos publicados, sus instrumentos y el resumen disponible. Si un punto tiene
+                  ficha, allí se puede consultar información adicional.
                 </p>
                 <Button href="/medicion/tabla-de-datos">Consultar la tabla de datos</Button>
               </div>

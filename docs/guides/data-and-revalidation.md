@@ -69,14 +69,22 @@ Si dos instrumentos del mismo tipo generan el mismo nombre de ruta, la ficha amb
 
 La ficha resuelve la ruta con el catálogo y consulta los datos ampliados con `getInstrumentById()`. Si la consulta individual no está disponible, conserva el resumen del catálogo sin foto ni últimas lecturas. La foto se muestra solo si la API entrega una URL HTTPS del bucket de fotografías de estaciones; su carga no pasa por el optimizador de imágenes del servidor. La última actualización se presenta en hora de Chile continental y la mediana con su periodo, separada de la última lectura informada. No se generan gráficas ni se muestran datos de contacto.
 
+## Tabla de medición
+
+La tabla de `/medicion/tabla-de-datos` usa una sola lectura de `getInstruments()`, sin consultas por fila, paginación ni datos de demostración. Si el catálogo falla, se muestra un mensaje de error; una lista válida sin instrumentos muestra «No hay puntos de medición disponibles». Los campos sin valor de un punto real se muestran como «Sin datos».
+
+«Localidad» corresponde a `location` y «Comuna» a `commune`. «Magnitud media» es la etiqueta de la tabla para `median_magnitude`: se presenta con dos decimales, sin recalcularla ni atribuirle una fórmula. La tabla conserva también el cero cuando el catálogo lo informa; la ficha y el mapa mantienen su tratamiento actual de ese valor. El período se presenta una sola vez si todas las magnitudes mostradas comparten el mismo intervalo válido; en otro caso, se indica junto a cada magnitud. La última actualización se presenta en hora de Chile continental.
+
+Las filas preparadas también conservan coordenadas, financiamiento y la telemetría disponible en el catálogo (`last_magnitude`, `last_ambient_temperature`, `last_sky_temperature`), con la misma validación que la ficha. La tabla no presenta series históricas ni conteos de registros.
+
 ## Mapa: agrupaciones procesadas en servidor
 
-El DAL local [`getMapData()`](../../app/_features/map/_dal/getMapData.ts) usa el catálogo como única fuente para los marcadores y las fichas TESS. Añade las cámaras SQC de demostración, que todavía no tienen una fuente remota. Si el catálogo no se puede leer o validar, el mapa muestra solo las demostraciones SQC; no sustituye los TESS por el snapshot. La tabla conserva sus datos de `getPoints()`; sus enlaces, los del mapa y las fichas se resuelven con el catálogo.
+El DAL local [`getMapData()`](../../app/_features/map/_dal/getMapData.ts) usa el catálogo como única fuente para los marcadores y las fichas TESS. Añade las cámaras SQC de demostración, que todavía no tienen una fuente remota. Si el catálogo no se puede leer o validar, el mapa muestra solo las demostraciones SQC; no sustituye los TESS por el snapshot. Los enlaces del mapa se resuelven con el catálogo, al igual que los de la tabla.
 
 - **Resultado cacheado:** marcadores y grupos geográficos preparados con `use cache`; `cacheLife({ stale: 300, revalidate: 604800, expire: 2592000 })`. Los marcadores proyectados y la tolerancia son argumentos de la función cacheada: si cambian, no reutilizan una agrupación incompatible. Next incluye también la identidad del build.
 - **Agrupación:** tolerancia inclusiva de 5 metros entre todos los integrantes, orden por ID y asignación al primer grupo compatible. No se unen cadenas transitivas cuyo diámetro exceda 5 metros ni se modifican las coordenadas originales. Una coincidencia de cuatro integrantes compatibles produce un error explícito con sus IDs; no se trunca la fuente ni se inventa una presentación para más de tres.
 - **Cliente:** filtra integrantes de grupos ya preparados, sin calcular distancias ni reagrupar. Dos o tres visibles conservan composición; uno recupera el marcador individual; cero eliminan el marcador y cierran su panel. El contador cuenta instrumentos, no grupos; SQC no participa del filtro Bortle.
-- **Vigencia:** la caché del catálogo se gestiona por separado de la agrupación. El snapshot y los fixtures se actualizan mediante despliegue.
+- **Vigencia:** la caché del catálogo se gestiona por separado de la agrupación. Las demostraciones SQC se actualizan mediante despliegue.
 
 La composición, selección y accesibilidad del panel se describen en el [módulo del mapa](../../app/_features/map/README.md). Lint, typecheck y build no sustituyen la revisión visual ni de interacción, que corresponde al usuario.
 

@@ -57,7 +57,7 @@ El mapa mantiene una vista plana y el norte fijo: `maxPitch={0}`, `dragRotate={f
 El panel de cada TESS muestra datos del catálogo: nombre, tipo, Bortle y mediana del brillo con su periodo cuando está disponible. Las medianas iguales a cero se omiten hasta confirmar su significado con el proveedor. El mapa conserva únicamente las cámaras de demostración de `sqc-demo.ts` mientras no exista una fuente SQC. El enlace de detalle usa `/medicion/<instrumento>/<punto>`; se omite si el nombre normalizado colisiona con otro del mismo tipo.
 
 - **Ubicación y operación:** la ficha usa el catálogo en caché, sin consultas al abrirse. Muestra localidad, comuna y región sin repetir nombres; corrige las variantes de región conocidas. El estado operativo usa `ON` / `OFF`, no `active`. La fecha y hora de la última actualización informada se presentan en hora de Chile continental. Los campos ausentes se omiten y el financiamiento se presenta como información secundaria.
-- **Datos exclusivos del detalle:** las series históricas, imágenes y telemetría se reservan para la página del instrumento. El panel no usa `getInstrumentById()`.
+- **Imágenes y telemetría:** el panel no las presenta ni usa `getInstrumentById()`. La ficha puede mostrar una foto y últimas lecturas cuando están disponibles; no presenta series históricas.
 - **Cobertura y cantidad de mediciones:** el contrato actual no las incluye. Solo se mostrarán cuando una fuente las entregue con su periodo y significado. No se reutilizan los datos del snapshot en el panel.
 
 ## Límites de verificación
