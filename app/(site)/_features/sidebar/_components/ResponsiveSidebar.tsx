@@ -2,6 +2,7 @@
 
 import { useCallback, useId, useRef, useState, type MouseEvent, type ReactNode } from 'react'
 import { Button } from '@/_components/Button'
+import { cn } from '@/_utils/cn'
 
 const controlClass =
   'flex size-12 cursor-pointer items-center justify-center rounded-full border border-border bg-background text-primary shadow-lg transition-colors hover:bg-primary hover:text-background focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent motion-reduce:transition-none'
@@ -81,7 +82,14 @@ export function ResponsiveSidebar({ children, inlineMobileTrigger }: ResponsiveS
       >
         {children}
       </aside>
-      <div className="fixed right-[max(1rem,env(safe-area-inset-right))] bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 flex flex-col gap-3 2xl:hidden">
+      <div
+        className={cn(
+          'fixed right-[max(1rem,env(safe-area-inset-right))] z-40 flex flex-col gap-3 2xl:hidden',
+          inlineMobileTrigger
+            ? 'bottom-[calc(2.5rem+env(safe-area-inset-bottom))]'
+            : 'bottom-[max(1rem,env(safe-area-inset-bottom))]'
+        )}
+      >
         {!inlineMobileTrigger && (
           <button
             ref={trigger}
