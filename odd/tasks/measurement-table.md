@@ -17,8 +17,8 @@ Ruta: `/medicion/tabla-de-datos`. Aprobación: «perfecto, sí procede.»
 ## Tasks
 
 - T1 — Catálogo, filas y estados de servidor · S1–S3, S7–S9 · writer → checks → verify → revisión nativa cerrada · commit `f4c2a2d`.
-- T2 — Orden, filtros, datos técnicos y desplazamiento · S2–S7, S9 · writer → checks · en curso; commit pendiente.
-- T3 — Retiro del snapshot legado sin consumidores · S1, S8, S9 · inline → verificación de referencias · commit pendiente.
+- T2 — Orden, filtros, datos técnicos y desplazamiento · S2–S7, S9 · writer → checks · commit `53e19b3`.
+- T3 — Retiro del snapshot legado sin consumidores · S1, S8, S9 · inline → verificación de referencias · commit `ee521b8`.
 
 ## Log
 
@@ -27,4 +27,5 @@ Ruta: `/medicion/tabla-de-datos`. Aprobación: «perfecto, sí procede.»
 - L3 — Base `2d6db96`; las modificaciones preexistentes de `package.json` y `pnpm-lock.yaml` están fuera de alcance. Consulta pública observada: 37 TESS, 10/10 filas de la captura coinciden al formatear `median_magnitude` a dos decimales. Los tres campos de última telemetría aparecen en el payload del catálogo; el DAL actual no los proyecta en la lista. El borrado del JSON (648 líneas) se separa del cambio funcional.
 - L4 — T1: lint, typecheck y `git diff --check` con salida 0; cinco escenarios HTTP confirmaron una consulta, períodos y estados sin mock; la corrección de S3 muestra `0,00` en tabla sin modificar la ficha. La revisión independiente corroboró el cambio y la comparación acotada frente a `2d6db96` preservó ocho escenarios del DAL. El build anterior a esa corrección pasó; se repetirá para el conjunto final. Riesgo 3: validación de instrumentos compartida.
 - L5 — `f4c2a2d`: revisión nativa aprobada y reconocida (`review-e3377ad638df32f5`). Avisos no bloqueantes para seguimiento separado: fechas sin hora en el catálogo (R3-001) y diagnóstico de fallos del catálogo en el log (R4-001).
-- L6 — T2: typecheck, lint del alcance y `git diff --check` pasaron. Chromium instalado verificó el orden con teclado, filtros combinados, conteo y reinicio, datos técnicos (incluye temperatura cero) y scroll local a 420 px; la primera columna quedó fija con ancho suficiente. Se corrigió una diferencia de hidratación al preparar las etiquetas localizadas en el servidor; la última ejecución no reportó errores de consola. Sin capturas visuales ni archivos de tests.
+- L6 — T2: typecheck, lint del alcance y `git diff --check` pasaron. Chromium instalado verificó el orden con teclado, filtros combinados, conteo y reinicio, datos técnicos (incluye temperatura cero) y scroll local a 420 px; la primera columna quedó fija con ancho suficiente. Se corrigió una diferencia de hidratación al preparar las etiquetas localizadas en el servidor; la última ejecución no reportó errores de consola. Sin capturas visuales ni archivos de tests. `53e19b3`: evaluación RDD media; revisión nativa no requerida.
+- L7 — `ee521b8`: borrado de `getPoints()`, su tipo privado y el JSON mock; no quedan referencias en `app/`, `docs/` ni `README.md`. La verificación integral terminó con salida 0 en `pnpm lint`, `pnpm typecheck`, `pnpm build` y `git diff --check`. Evaluación RDD media, sin revisión requerida. Los cambios preexistentes de dependencias permanecen fuera de estos commits.
