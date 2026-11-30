@@ -1,45 +1,67 @@
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useRef, useState, type UIEvent } from 'react'
+
+const scrollTolerance = 0.5
 
 export function useMeasurementOverflow() {
-  const scroller = useRef<HTMLDivElement>(null)
-  const [{ canScrollLeft, canScrollRight }, setEdges] = useState({ canScrollLeft: false, canScrollRight: false })
+  const [railWidth, setRailWidth] = useState(0)
+  const tableViewport = useRef<HTMLDivElement>(null)
+  const rail = useRef<HTMLDivElement>(null)
+  const mirroredOffsets = useRef(new WeakMap<HTMLDivElement, number>())
+
+  const mirrorScroll = useCallback((source: HTMLDivElement, target: HTMLDivElement | null) => {
+    if (!target?.clientWidth) return
+
+    const limit = target.scrollWidth - target.clientWidth
+    const left = Math.min(Math.max(source.scrollLeft, 0), limit)
+    const previous = target.scrollLeft
+    if (Math.abs(previous - left) <= scrollTolerance) return
+
+    target.scrollLeft = left
+    const actual = target.scrollLeft
+    if (actual !== previous) mirroredOffsets.current.set(target, actual)
+  }, [])
 
   const scrollRef = useCallback((element: HTMLDivElement | null) => {
+    tableViewport.current = element
     if (!element) return
-    scroller.current = element
 
-    const updateEdges = () => {
-      const { scrollLeft, scrollWidth, clientWidth } = element
-      const overflow = scrollWidth - clientWidth
-      const next = {
-        canScrollLeft: overflow > 0 && scrollLeft > 0.5,
-        canScrollRight: overflow > 0 && overflow - scrollLeft > 0.5
-      }
-      setEdges((previous) =>
-        previous.canScrollLeft === next.canScrollLeft && previous.canScrollRight === next.canScrollRight
-          ? previous
-          : next
-      )
+    const measure = () => {
+      const { clientWidth, scrollWidth } = element
+      const overflows = scrollWidth > clientWidth
+      setRailWidth(overflows ? scrollWidth : 0)
+      if (overflows) mirrorScroll(element, rail.current)
+      else if (rail.current?.matches(':focus')) element.focus({ preventScroll: true })
     }
-
-    const observer = new ResizeObserver(updateEdges)
+    const observer = new ResizeObserver(measure)
     observer.observe(element)
-    // The table can resize independently of its scroll viewport.
     if (element.firstElementChild) observer.observe(element.firstElementChild)
-    element.addEventListener('scroll', updateEdges, { passive: true })
-    updateEdges()
+    measure()
 
     return () => {
       observer.disconnect()
-      element.removeEventListener('scroll', updateEdges)
-      scroller.current = null
+      tableViewport.current = null
     }
-  }, [])
+  }, [mirrorScroll])
 
-  function scrollHorizontally(direction: -1 | 1) {
-    const element = scroller.current
-    if (element) element.scrollBy({ left: direction * element.clientWidth * 0.65 })
+  const railRef = useCallback((element: HTMLDivElement | null) => {
+    rail.current = element
+    // Sync after a width change has been committed, including when the rail first appears.
+    if (element && railWidth && tableViewport.current) mirrorScroll(tableViewport.current, element)
+  }, [mirrorScroll, railWidth])
+
+  function syncScroll(source: HTMLDivElement, target: HTMLDivElement | null) {
+    const expected = mirroredOffsets.current.get(source)
+    mirroredOffsets.current.delete(source)
+    // Native scroll events also fire after programmatic writes; don't echo those back.
+    if (expected !== undefined && Math.abs(source.scrollLeft - expected) <= scrollTolerance) return
+    mirrorScroll(source, target)
   }
 
-  return { scrollRef, canScrollLeft, canScrollRight, scrollHorizontally }
+  return {
+    scrollRef,
+    railRef,
+    railWidth,
+    onTableScroll: (event: UIEvent<HTMLDivElement>) => syncScroll(event.currentTarget, rail.current),
+    onRailScroll: (event: UIEvent<HTMLDivElement>) => syncScroll(event.currentTarget, tableViewport.current)
+  }
 }
