@@ -1,4 +1,4 @@
-export type MeasurementPeriod = readonly [start: number, end: number]
+export type MeasurementPeriod = { start: number; end: number; label: string }
 
 export type MeasurementRow = {
   id: string
@@ -19,6 +19,15 @@ export type MeasurementRow = {
   latitude: number
   longitude: number
   funding: string | null
+  labels: {
+    medianMagnitude: string | null
+    lastUpdate: string | null
+    lastMagnitude: string | null
+    ambientTemperature: string | null
+    skyTemperature: string | null
+    latitude: string
+    longitude: string
+  }
 }
 
 export function getSharedMeasurementPeriod(rows: readonly MeasurementRow[]): MeasurementPeriod | null {
@@ -27,7 +36,7 @@ export function getSharedMeasurementPeriod(rows: readonly MeasurementRow[]): Mea
   for (const row of rows) {
     if (row.medianMagnitude === null) continue
     const period = row.medianPeriod
-    if (!period || (shared && (period[0] !== shared[0] || period[1] !== shared[1]))) return null
+    if (!period || (shared && (period.start !== shared.start || period.end !== shared.end))) return null
     shared = period
   }
 

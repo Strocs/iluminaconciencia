@@ -75,7 +75,9 @@ La tabla de `/medicion/tabla-de-datos` usa una sola lectura de `getInstruments()
 
 «Localidad» corresponde a `location` y «Comuna» a `commune`. «Magnitud media» es la etiqueta de la tabla para `median_magnitude`: se presenta con dos decimales, sin recalcularla ni atribuirle una fórmula. La tabla conserva también el cero cuando el catálogo lo informa; la ficha y el mapa mantienen su tratamiento actual de ese valor. El período se presenta una sola vez si todas las magnitudes mostradas comparten el mismo intervalo válido; en otro caso, se indica junto a cada magnitud. La última actualización se presenta en hora de Chile continental.
 
-Las filas preparadas también conservan coordenadas, financiamiento y la telemetría disponible en el catálogo (`last_magnitude`, `last_ambient_temperature`, `last_sky_temperature`), con la misma validación que la ficha. La tabla no presenta series históricas ni conteos de registros.
+El orden inicial es alfabético por institución. Los encabezados alternan el sentido del orden y los datos ausentes quedan al final en ambos sentidos. La búsqueda por institución, localidad o comuna ignora las tildes y se combina con los filtros de región, instrumento, estado y Bortle. El contador indica cuántos puntos coinciden del total; «Sin coincidencias» no implica un fallo del catálogo. «Limpiar filtros» conserva el orden y la vista activa.
+
+«Mostrar datos técnicos» añade a la misma tabla las coordenadas, el financiamiento y la telemetría disponible en el catálogo (`last_magnitude`, `last_ambient_temperature`, `last_sky_temperature`), con la misma validación que la ficha. Si hay desbordamiento horizontal, el desplazamiento queda limitado a la tabla y admite la barra nativa, el gesto táctil y los botones de dirección. La columna de institución permanece fija cuando el ancho disponible lo permite. La tabla no presenta series históricas ni conteos de registros.
 
 ## Mapa: agrupaciones procesadas en servidor
 
