@@ -1,9 +1,9 @@
-import { useId, type ReactNode } from 'react'
+import { useId } from 'react'
 import { TextLink } from '@/_components/TextLink'
 import { getBortleClass } from '@/_features/bortle'
 import { cn } from '@/_utils/cn'
 import { useMeasurementOverflow } from '../_hooks/useMeasurementOverflow'
-import { getSharedMeasurementPeriod, type MeasurementPeriod, type MeasurementRow } from '../_utils/measurement-row'
+import type { MeasurementRow } from '../_utils/measurement-row'
 import { statusLabels, type MeasurementSort, type MeasurementSortKey } from '../_utils/measurement-table'
 
 const noData = 'Sin datos'
@@ -12,63 +12,56 @@ type Column = {
   key: MeasurementSortKey
   label: string
   width: string
-  unit?: string
+  detail?: string
   alignEnd?: boolean
 }
 
 const groups: readonly { label: string; columns: readonly Column[] }[] = [
   {
     label: 'Estación',
-    columns: [{ key: 'name', label: 'Institución o punto', width: 'w-36 @3xl:w-44' }]
+    columns: [{ key: 'name', label: 'Institución o punto', width: 'w-38 sm:w-52 @3xl:w-70' }]
   },
   {
-    label: 'Resumen del cielo',
+    label: 'Calidad del cielo',
     columns: [
-      { key: 'medianMagnitude', label: 'Magnitud media', unit: 'mag/arcsec²', width: 'w-30', alignEnd: true },
-      { key: 'bortleLevel', label: 'Bortle', width: 'w-19', alignEnd: true }
+      { key: 'medianMagnitude', label: 'Mag. media', detail: 'mag/arcsec²', width: 'w-35', alignEnd: true },
+      { key: 'bortleLevel', label: 'Bortle', width: 'w-21', alignEnd: true },
+      { key: 'medianPeriod', label: 'Período', detail: 'magnitud media', width: 'w-42' }
     ]
   },
   {
     label: 'Operación',
     columns: [
-      { key: 'instrumentType', label: 'Instrumento', width: 'w-26' },
-      { key: 'status', label: 'Estado informado', width: 'w-34' },
-      { key: 'lastUpdate', label: 'Última actualización', width: 'w-40' }
+      { key: 'status', label: 'Estado', width: 'w-33' },
+      { key: 'instrumentType', label: 'Instrumento', width: 'w-30' }
     ]
   },
   {
     label: 'Últimas lecturas',
     columns: [
-      { key: 'lastMagnitude', label: 'Última magnitud', unit: 'mag/arcsec²', width: 'w-34', alignEnd: true },
-      { key: 'ambientTemperature', label: 'Temperatura ambiente', unit: '°C', width: 'w-34', alignEnd: true },
-      { key: 'skyTemperature', label: 'Temperatura del cielo', unit: '°C', width: 'w-32', alignEnd: true }
+      { key: 'ambientTemperature', label: 'T. ambiente', detail: '°C', width: 'w-28', alignEnd: true },
+      { key: 'skyTemperature', label: 'T. cielo', detail: '°C', width: 'w-28', alignEnd: true },
+      { key: 'lastMagnitude', label: 'Últ. mag.', detail: 'mag/arcsec²', width: 'w-36', alignEnd: true },
+      { key: 'lastUpdate', label: 'Últ. actualización', width: 'w-40' }
     ]
   },
   {
     label: 'Ubicación y procedencia',
     columns: [
-      { key: 'location', label: 'Localidad', width: 'w-40' },
-      { key: 'commune', label: 'Comuna', width: 'w-36' },
-      { key: 'region', label: 'Región', width: 'w-36' },
-      { key: 'latitude', label: 'Latitud', unit: '°', width: 'w-26', alignEnd: true },
-      { key: 'longitude', label: 'Longitud', unit: '°', width: 'w-26', alignEnd: true },
+      { key: 'commune', label: 'Comuna', width: 'w-34' },
+      { key: 'region', label: 'Región', width: 'w-34' },
+      { key: 'latitude', label: 'Latitud', detail: '°', width: 'w-30', alignEnd: true },
+      { key: 'longitude', label: 'Longitud', detail: '°', width: 'w-30', alignEnd: true },
       { key: 'funding', label: 'Financiamiento', width: 'w-52' }
     ]
   }
 ]
 
 const columns = groups.flatMap(({ columns }) => columns)
-const pointColumnClass = 'bg-background @3xl:sticky @3xl:left-0 @3xl:z-10'
+const groupStarts = new Set(groups.slice(1).map(({ columns: [{ key }] }) => key))
+const pointColumnClass = '@3xl:sticky @3xl:left-0 @3xl:z-10'
 
-function isSummaryColumn(key: MeasurementSortKey) {
-  return key === 'medianMagnitude' || key === 'bortleLevel'
-}
-
-function renderDataCell(
-  row: MeasurementRow,
-  key: Exclude<MeasurementSortKey, 'name'>,
-  sharedPeriod: MeasurementPeriod | null
-) {
+function renderDataCell(row: MeasurementRow, key: Exclude<MeasurementSortKey, 'name'>) {
   switch (key) {
     case 'status': {
       if (row.status === null) return noData
@@ -91,13 +84,10 @@ function renderDataCell(
       return row.medianMagnitude === null ? (
         noData
       ) : (
-        <>
-          <span className="font-semibold text-primary">{row.labels.medianMagnitude}</span>
-          {!sharedPeriod && (
-            <span className="mt-0.5 block text-xs text-text">Período: {row.medianPeriod?.label ?? noData}</span>
-          )}
-        </>
+        <span className="font-semibold text-primary/80">{row.labels.medianMagnitude}</span>
       )
+    case 'medianPeriod':
+      return row.medianPeriod?.label ?? noData
     case 'bortleLevel': {
       const bortle = getBortleClass(row.bortleLevel)
       if (!bortle) return noData
@@ -134,39 +124,34 @@ type MeasurementTableProps = {
   total: number
   sort: MeasurementSort
   sortBy: (key: MeasurementSortKey) => void
-  mobileFiltersEntry: ReactNode
 }
 
-export function MeasurementTable({ rows, total, sort, sortBy, mobileFiltersEntry }: MeasurementTableProps) {
+export function MeasurementTable({ rows, total, sort, sortBy }: MeasurementTableProps) {
   const headingId = useId()
   const descriptionId = useId()
   const scrollId = useId()
   const { scrollRef, railRef, railWidth, onTableScroll, onRailScroll } = useMeasurementOverflow()
-  const sharedPeriod = getSharedMeasurementPeriod(rows)
 
   return (
-    <section className="@container min-w-0 space-y-3 pt-3" aria-labelledby={headingId}>
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <h2 id={headingId} className="grow basis-full font-heading text-xl text-foreground sm:basis-auto">
+    <section
+      className="@container min-w-0 space-y-2 [--measurement-group:color-mix(in_srgb,var(--color-foreground)_9%,var(--measurement-surface))] [--measurement-head:color-mix(in_srgb,var(--color-foreground)_6%,var(--measurement-surface))] [--measurement-stripe:color-mix(in_srgb,var(--color-foreground)_3%,var(--measurement-surface))] [--measurement-surface:color-mix(in_srgb,var(--color-background)_65%,black)]"
+      aria-labelledby={headingId}
+    >
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <h2 id={headingId} className="font-semibold text-foreground">
           Estaciones publicadas
         </h2>
-        <p className="mr-auto text-sm text-text tabular-nums sm:mr-0" role="status" aria-atomic="true">
+        <p className="text-sm text-text tabular-nums" role="status" aria-atomic="true">
           <strong className="font-semibold text-foreground">
             {rows.length} de {total}
           </strong>{' '}
           puntos
           {rows.length === 0 && <span className="sr-only">. Sin coincidencias</span>}
         </p>
-        {mobileFiltersEntry}
       </div>
-      {sharedPeriod && (
-        <p className="text-sm text-text">
-          <strong className="font-semibold text-primary">Período de magnitud media:</strong> {sharedPeriod.label}
-        </p>
-      )}
       <div className="isolate">
         <div
-          className="scrollbar-none overflow-x-auto overflow-y-hidden overscroll-x-contain rounded-md border border-border bg-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent @3xl:scroll-pl-48 [&::-webkit-scrollbar]:hidden"
+          className="scrollbar-none overflow-x-auto overflow-y-hidden overscroll-x-contain rounded-md border border-foreground/18 bg-(--measurement-surface) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent @3xl:scroll-pl-70 [&::-webkit-scrollbar]:hidden"
           ref={scrollRef}
           onScroll={onTableScroll}
           id={scrollId}
@@ -175,22 +160,21 @@ export function MeasurementTable({ rows, total, sort, sortBy, mobileFiltersEntry
           aria-labelledby={headingId}
           aria-describedby={descriptionId}
         >
-          <table className="w-full min-w-472 table-fixed border-separate border-spacing-0 text-left text-sm">
+          <table className="w-full min-w-511 table-fixed border-separate border-spacing-0 text-left text-sm sm:min-w-525 @3xl:min-w-543">
             <caption className="sr-only">Puntos de medición de la red de monitoreo</caption>
             {groups.map(({ label, columns }) => (
               <colgroup key={label}>
                 {columns.map(({ key, width }) => <col className={width} key={key} />)}
               </colgroup>
             ))}
-            <thead className="bg-background">
-              <tr>
+            <thead>
+              <tr className="bg-(--measurement-group)">
                 {groups.map(({ label, columns }, index) => (
                   <th
                     key={label}
                     className={cn(
-                      'border-b border-border px-2.5 py-2 text-xs font-semibold tracking-wide text-primary uppercase',
-                      index === 0 ? pointColumnClass : 'border-l border-border/60',
-                      index === 1 ? 'bg-primary/15' : 'bg-linear-to-r from-primary/8 to-primary/8 bg-origin-border'
+                      'border-b border-foreground/12 px-3 py-1.5 text-xs font-semibold tracking-wide text-primary/80 uppercase',
+                      index === 0 ? cn(pointColumnClass, 'bg-(--measurement-group)') : 'border-s'
                     )}
                     colSpan={columns.length}
                     scope="colgroup"
@@ -199,48 +183,33 @@ export function MeasurementTable({ rows, total, sort, sortBy, mobileFiltersEntry
                   </th>
                 ))}
               </tr>
-              <tr>
-                {columns.map(({ key, label, unit, alignEnd }) => {
+              <tr className="bg-(--measurement-head)">
+                {columns.map(({ key, label, detail, alignEnd }) => {
                   const direction = sort.key === key ? sort.direction : undefined
-                  const isMagnitude = key === 'medianMagnitude' || key === 'lastMagnitude'
                   return (
                     <th
                       aria-sort={direction}
                       className={cn(
-                        'border-b border-border p-0 align-middle',
-                        alignEnd && 'text-right',
-                        isSummaryColumn(key) && 'bg-primary/8',
-                        key === 'name' && pointColumnClass
+                        'border-b border-foreground/12 p-0 align-top',
+                        groupStarts.has(key) && 'border-s',
+                        key === 'name' && cn(pointColumnClass, 'bg-(--measurement-head)')
                       )}
                       key={key}
                       scope="col"
                     >
                       <button
                         className={cn(
-                          'flex min-h-14 w-full items-center justify-between gap-1 px-2.5 py-2 text-left leading-tight font-semibold hover:text-primary hover:underline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent',
-                          alignEnd && 'justify-end text-right',
-                          isMagnitude && 'gap-2'
+                          'flex min-h-11 w-full items-start justify-between gap-1 px-3 py-2 text-start leading-tight font-semibold hover:text-primary hover:underline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent',
+                          alignEnd && 'flex-row-reverse text-end'
                         )}
                         type="button"
                         onClick={() => sortBy(key)}
                       >
-                        <span className={cn(isMagnitude && 'min-w-0 leading-snug text-balance')}>
+                        <span className="min-w-0">
                           {label}
-                          {unit && (
-                            <small
-                              className={cn(
-                                'block text-xs font-normal whitespace-nowrap text-text',
-                                isMagnitude && 'mt-1'
-                              )}
-                            >
-                              {unit}
-                            </small>
-                          )}
+                          {detail && <small className="block text-xs font-normal text-text">{detail}</small>}
                         </span>
-                        <span
-                          className={cn(isMagnitude && 'w-4 shrink-0 text-center', direction ? 'text-primary' : 'text-text')}
-                          aria-hidden="true"
-                        >
+                        <span className={cn('shrink-0', direction ? 'text-primary' : 'text-text')} aria-hidden="true">
                           {direction === 'ascending' ? '↑' : direction === 'descending' ? '↓' : '↕'}
                         </span>
                       </button>
@@ -258,12 +227,12 @@ export function MeasurementTable({ rows, total, sort, sortBy, mobileFiltersEntry
                 </tr>
               )}
               {rows.map((row) => (
-                <tr className="group/row even:bg-foreground/3" key={row.id}>
+                <tr className="group/row even:bg-(--measurement-stripe)" key={row.id}>
                   {columns.map(({ key, alignEnd }) =>
                     key === 'name' ? (
                       <th
                         className={cn(
-                          'border-r border-b border-border/60 px-2.5 py-2 text-left font-semibold wrap-anywhere group-even/row:bg-linear-to-r group-even/row:from-foreground/3 group-even/row:to-foreground/3',
+                          'border-b border-foreground/12 bg-(--measurement-surface) px-3 py-2 text-left font-semibold wrap-anywhere group-even/row:bg-(--measurement-stripe)',
                           pointColumnClass
                         )}
                         key={key}
@@ -276,18 +245,20 @@ export function MeasurementTable({ rows, total, sort, sortBy, mobileFiltersEntry
                         ) : (
                           row.name
                         )}
+                        {row.location && <span className="block text-xs font-normal text-text">{row.location}</span>}
                       </th>
                     ) : (
                       <td
                         className={cn(
-                          'border-b border-border/60 px-2.5 py-2 wrap-anywhere',
+                          'border-b border-foreground/12 px-3 py-2 wrap-anywhere',
                           alignEnd && 'text-right tabular-nums',
-                          isSummaryColumn(key) && 'bg-primary/6',
+                          groupStarts.has(key) && 'border-s',
+                          key === 'medianPeriod' && 'text-xs text-text tabular-nums',
                           row[key] === null && 'whitespace-nowrap text-text'
                         )}
                         key={key}
                       >
-                        {renderDataCell(row, key, sharedPeriod)}
+                        {renderDataCell(row, key)}
                       </td>
                     )
                   )}
@@ -297,7 +268,7 @@ export function MeasurementTable({ rows, total, sort, sortBy, mobileFiltersEntry
           </table>
         </div>
         <div
-          className="sticky bottom-0 z-20 -mt-px bg-[#010005] pb-[calc(1rem+env(safe-area-inset-bottom))] forced-colors:bg-[Canvas]"
+          className="sticky bottom-0 z-20 -mt-px pb-[calc(1rem+env(safe-area-inset-bottom))]"
           hidden={railWidth === 0}
         >
           <div
@@ -321,8 +292,7 @@ export function MeasurementTable({ rows, total, sort, sortBy, mobileFiltersEntry
           </div>
         </div>
       </div>
-      <p id={descriptionId} className="text-sm text-text">
-        {railWidth > 0 && 'Desplaza la tabla horizontalmente para ver todas las columnas. '}
+      <p id={descriptionId} className="sr-only">
         Selecciona un encabezado para ordenar.
       </p>
     </section>
