@@ -9,6 +9,7 @@ import {
   type MeasurementFiltersState,
   type MeasurementSortKey
 } from '../_utils/measurement-table'
+import { MeasurementExport } from './MeasurementExport'
 import { MeasurementFilters } from './MeasurementFilters'
 import { MeasurementTable } from './MeasurementTable'
 
@@ -59,7 +60,13 @@ export function MeasurementComparison({ rows }: { rows: readonly MeasurementRow[
           </dd>
         </div>
       </dl>
-      <MeasurementFilters rows={rows} filters={filters} setFilter={setFilter} clearFilters={() => setFilters(emptyFilters)} />
+      <MeasurementFilters
+        rows={rows}
+        filters={filters}
+        setFilter={setFilter}
+        clearFilters={() => setFilters(emptyFilters)}
+        action={<MeasurementExport rows={visibleRows} />}
+      />
       <MeasurementTable rows={visibleRows} total={rows.length} sort={sort} sortBy={sortBy} />
     </div>
   )

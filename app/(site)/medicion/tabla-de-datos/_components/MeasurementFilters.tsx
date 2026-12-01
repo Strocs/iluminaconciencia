@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useRef, type ReactNode } from 'react'
 import { Button } from '@/_components/Button'
 import { Select } from '@/_components/Select'
 import type { MeasurementRow } from '../_utils/measurement-row'
@@ -9,15 +9,16 @@ type MeasurementFiltersProps = {
   filters: MeasurementFiltersState
   setFilter: (field: keyof MeasurementFiltersState, value: string) => void
   clearFilters: () => void
+  action: ReactNode
 }
 
-export function MeasurementFilters({ rows, filters, setFilter, clearFilters }: MeasurementFiltersProps) {
+export function MeasurementFilters({ rows, filters, setFilter, clearFilters, action }: MeasurementFiltersProps) {
   const searchRef = useRef<HTMLInputElement>(null)
   const hasFilters = Boolean(filters.query.trim()) || filterFields.some(([field]) => Boolean(filters[field]))
 
   return (
     <form role="search" aria-label="Filtrar estaciones" onSubmit={(event) => event.preventDefault()}>
-      <div className="grid grid-cols-2 items-end gap-2 lg:grid-cols-[minmax(13rem,2fr)_repeat(4,minmax(0,1fr))]">
+      <div className="grid grid-cols-2 items-end gap-2 lg:grid-cols-[minmax(13rem,2fr)_repeat(5,minmax(0,1fr))]">
         <label className="col-span-2 grid min-w-0 gap-2 text-sm text-foreground lg:col-span-1">
           Institución, localidad o comuna
           <input
@@ -39,6 +40,7 @@ export function MeasurementFilters({ rows, filters, setFilter, clearFilters }: M
             onValueChange={(value) => setFilter(field, value)}
           />
         ))}
+        <div className="col-span-2 justify-self-end lg:col-span-1 lg:justify-self-stretch">{action}</div>
       </div>
       {hasFilters && (
         <Button
