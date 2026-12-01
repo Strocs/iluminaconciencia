@@ -19,7 +19,8 @@ interface SelectProps {
 
 const triggerVariants = {
   default: 'bg-background aria-expanded:bg-primary aria-expanded:text-background',
-  transparent: 'bg-transparent hover:bg-transparent hover:text-primary aria-expanded:bg-transparent'
+  transparent: 'bg-transparent hover:bg-transparent hover:text-primary aria-expanded:bg-transparent',
+  subtle: 'aria-expanded:border-foreground/55 aria-expanded:bg-foreground/6'
 }
 
 const normalize = (text: string) =>
@@ -175,6 +176,7 @@ export function Select({
       <Button
         as="btn"
         size="sm"
+        variant={variant === 'subtle' ? 'subtle' : 'default'}
         ref={triggerRef}
         id={triggerId}
         role="combobox"
@@ -220,7 +222,11 @@ export function Select({
             search.current = { text: '', time: 0 }
           }
         }}
-        className="fixed inset-auto m-0 map-panel-scrollbar overflow-y-auto overscroll-contain rounded-lg border border-border bg-background p-1.5 pe-2 font-body text-sm text-foreground shadow-xl shadow-black/40"
+        className={cn(
+          'fixed inset-auto m-0 map-panel-scrollbar overflow-y-auto overscroll-contain rounded-lg border',
+          variant === 'subtle' ? 'border-foreground/35' : 'border-border',
+          'bg-background p-1.5 pe-2 font-body text-sm text-foreground shadow-xl shadow-black/40'
+        )}
       >
         {options.map((option, index) => (
           <li

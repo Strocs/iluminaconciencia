@@ -32,7 +32,8 @@ const buttonVariants = tv({
     variant: {
       default: 'border-primary bg-transparent text-primary',
       important: 'border-primary bg-primary text-background',
-      neutral: 'border-foreground bg-transparent text-foreground'
+      neutral: 'border-foreground bg-transparent text-foreground',
+      subtle: 'border-foreground/35 bg-transparent text-foreground'
     },
     disabled: {
       true: 'cursor-not-allowed opacity-50',
@@ -54,6 +55,11 @@ const buttonVariants = tv({
       variant: 'neutral',
       disabled: false,
       class: 'hover:bg-foreground hover:text-background active:scale-95 motion-reduce:active:scale-100'
+    },
+    {
+      variant: 'subtle',
+      disabled: false,
+      class: 'hover:border-foreground/55 hover:bg-foreground/6 active:scale-95 motion-reduce:active:scale-100'
     }
   ],
   defaultVariants: {
