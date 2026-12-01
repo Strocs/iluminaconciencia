@@ -27,7 +27,7 @@ export function MeasurementExport({ rows }: { rows: readonly MeasurementRow[] })
         aria-controls={id}
         aria-expanded={open}
         disabled={rows.length === 0}
-        className="min-h-9 min-w-36 justify-between px-3 text-primary/80 lg:w-full lg:min-w-0"
+        className="min-h-9 min-w-36 justify-between px-3 text-primary/80 sm:w-full sm:min-w-0"
       >
         Exportar
         <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4 shrink-0" fill="none" stroke="currentColor">

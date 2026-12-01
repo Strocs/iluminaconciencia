@@ -1,4 +1,4 @@
-import { useId } from 'react'
+import { useId, type ReactNode } from 'react'
 import { TextLink } from '@/_components/TextLink'
 import { getBortleClass } from '@/_features/bortle'
 import { cn } from '@/_utils/cn'
@@ -124,9 +124,10 @@ type MeasurementTableProps = {
   total: number
   sort: MeasurementSort
   sortBy: (key: MeasurementSortKey) => void
+  editorialEntry: ReactNode
 }
 
-export function MeasurementTable({ rows, total, sort, sortBy }: MeasurementTableProps) {
+export function MeasurementTable({ rows, total, sort, sortBy, editorialEntry }: MeasurementTableProps) {
   const headingId = useId()
   const descriptionId = useId()
   const scrollId = useId()
@@ -148,6 +149,7 @@ export function MeasurementTable({ rows, total, sort, sortBy }: MeasurementTable
           puntos
           {rows.length === 0 && <span className="sr-only">. Sin coincidencias</span>}
         </p>
+        {editorialEntry}
       </div>
       <div className="isolate">
         <div

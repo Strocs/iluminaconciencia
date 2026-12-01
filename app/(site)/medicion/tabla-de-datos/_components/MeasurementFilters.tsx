@@ -18,8 +18,8 @@ export function MeasurementFilters({ rows, filters, setFilter, clearFilters, act
 
   return (
     <form role="search" aria-label="Filtrar estaciones" onSubmit={(event) => event.preventDefault()}>
-      <div className="grid grid-cols-2 items-end gap-2 lg:grid-cols-[minmax(13rem,2fr)_repeat(5,minmax(0,1fr))]">
-        <label className="col-span-2 grid min-w-0 gap-2 text-sm text-foreground lg:col-span-1">
+      <div className="flex flex-wrap items-end gap-2">
+        <label className="grid min-w-0 grow basis-full gap-2 text-sm text-foreground sm:grow-2 sm:basis-52">
           Institución, localidad o comuna
           <input
             ref={searchRef}
@@ -35,13 +35,13 @@ export function MeasurementFilters({ rows, filters, setFilter, clearFilters, act
             key={field}
             label={label}
             variant="subtle"
-            className="flex flex-col gap-2 space-y-0"
+            className="flex grow basis-32 flex-col gap-2 space-y-0 sm:basis-26"
             value={filters[field]}
             options={[{ value: '', label: 'Sin filtro' }, ...getFilterOptions(rows, field)]}
             onValueChange={(value) => setFilter(field, value)}
           />
         ))}
-        <div className="col-span-2 justify-self-end lg:col-span-1 lg:justify-self-stretch">{action}</div>
+        <div className="min-w-0 grow basis-full text-right sm:basis-26">{action}</div>
       </div>
       {hasFilters && (
         <Button
