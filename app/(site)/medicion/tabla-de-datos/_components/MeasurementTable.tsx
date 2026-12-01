@@ -39,7 +39,7 @@ const groups: readonly { label: string; columns: readonly Column[] }[] = [
   {
     label: 'Últimas lecturas',
     columns: [
-      { key: 'ambientTemperature', label: 'T. ambiente', detail: '°C', width: 'w-28', alignEnd: true },
+      { key: 'ambientTemperature', label: 'T. amb.', detail: '°C', width: 'w-28', alignEnd: true },
       { key: 'skyTemperature', label: 'T. cielo', detail: '°C', width: 'w-28', alignEnd: true },
       { key: 'lastMagnitude', label: 'Últ. mag.', detail: 'mag/arcsec²', width: 'w-36', alignEnd: true },
       { key: 'lastUpdate', label: 'Últ. actualización', width: 'w-40' }

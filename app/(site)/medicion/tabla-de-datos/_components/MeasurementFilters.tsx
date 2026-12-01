@@ -35,6 +35,7 @@ export function MeasurementFilters({ rows, filters, setFilter, clearFilters, act
             key={field}
             label={label}
             variant="subtle"
+            className="flex flex-col gap-2 space-y-0"
             value={filters[field]}
             options={[{ value: '', label: 'Sin filtro' }, ...getFilterOptions(rows, field)]}
             onValueChange={(value) => setFilter(field, value)}
