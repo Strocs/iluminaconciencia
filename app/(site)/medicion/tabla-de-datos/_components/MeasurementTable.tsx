@@ -60,6 +60,12 @@ const groups: readonly { label: string; columns: readonly Column[] }[] = [
 const columns = groups.flatMap(({ columns }) => columns)
 const groupStarts = new Set(groups.slice(1).map(({ columns: [{ key }] }) => key))
 const pointColumnClass = '@3xl:sticky @3xl:left-0 @3xl:z-10'
+const scrollRailClass = cn(
+  'rounded-full bg-(--measurement-track) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
+  '[@media(forced-colors:none)]:[&::-webkit-scrollbar-track]:rounded-full [@media(forced-colors:none)]:[&::-webkit-scrollbar-track]:bg-(--measurement-track)',
+  '[@media(forced-colors:none)]:[&::-webkit-scrollbar-thumb]:rounded-full [@media(forced-colors:none)]:[&::-webkit-scrollbar-thumb]:border-2 [@media(forced-colors:none)]:[&::-webkit-scrollbar-thumb]:border-(--measurement-track) [@media(forced-colors:none)]:[&::-webkit-scrollbar-thumb]:bg-primary',
+  'not-[@supports_selector(::-webkit-scrollbar)]:[scrollbar-color:var(--color-primary)_var(--measurement-track)] forced-colors:[scrollbar-color:auto]'
+)
 
 function renderDataCell(row: MeasurementRow, key: Exclude<MeasurementSortKey, 'name'>) {
   switch (key) {
@@ -131,11 +137,20 @@ export function MeasurementTable({ rows, total, sort, sortBy, editorialEntry }: 
   const headingId = useId()
   const descriptionId = useId()
   const scrollId = useId()
-  const { scrollRef, railRef, railWidth, onTableScroll, onRailScroll } = useMeasurementOverflow()
+  const {
+    scrollRef,
+    horizontalRailRef,
+    verticalRailRef,
+    railWidth,
+    railHeight,
+    onTableScroll,
+    onHorizontalRailScroll,
+    onVerticalRailScroll
+  } = useMeasurementOverflow()
 
   return (
     <section
-      className="@container min-w-0 space-y-2 [--measurement-group:color-mix(in_srgb,var(--color-foreground)_9%,var(--measurement-surface))] [--measurement-head:color-mix(in_srgb,var(--color-foreground)_6%,var(--measurement-surface))] [--measurement-stripe:color-mix(in_srgb,var(--color-foreground)_3%,var(--measurement-surface))] [--measurement-surface:color-mix(in_srgb,var(--color-background)_65%,black)]"
+      className="@container min-w-0 space-y-2 [--measurement-group:color-mix(in_srgb,var(--color-foreground)_9%,var(--measurement-surface))] [--measurement-head:color-mix(in_srgb,var(--color-foreground)_6%,var(--measurement-surface))] [--measurement-stripe:color-mix(in_srgb,var(--color-foreground)_3%,var(--measurement-surface))] [--measurement-surface:color-mix(in_srgb,var(--color-background)_65%,black)] [--measurement-track:color-mix(in_srgb,var(--color-foreground)_15%,var(--measurement-surface))]"
       aria-labelledby={headingId}
     >
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
@@ -151,9 +166,9 @@ export function MeasurementTable({ rows, total, sort, sortBy, editorialEntry }: 
         </p>
         {editorialEntry}
       </div>
-      <div className="isolate">
+      <div className={cn('isolate grid gap-1.5', railHeight ? 'grid-cols-[minmax(0,1fr)_1rem]' : 'grid-cols-1')}>
         <div
-          className="scrollbar-none overflow-x-auto overflow-y-hidden overscroll-x-contain rounded-md border border-foreground/18 bg-(--measurement-surface) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent @3xl:scroll-pl-70 [&::-webkit-scrollbar]:hidden"
+          className="col-start-1 row-start-1 max-h-[min(65dvh,36rem)] min-w-0 scroll-pt-28 scrollbar-none overflow-auto overscroll-x-contain rounded-md border border-foreground/18 bg-(--measurement-surface) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:max-h-[min(74dvh,46rem)] @3xl:scroll-pl-70 [&::-webkit-scrollbar]:hidden"
           ref={scrollRef}
           onScroll={onTableScroll}
           id={scrollId}
@@ -166,16 +181,18 @@ export function MeasurementTable({ rows, total, sort, sortBy, editorialEntry }: 
             <caption className="sr-only">Puntos de medición de la red de monitoreo</caption>
             {groups.map(({ label, columns }) => (
               <colgroup key={label}>
-                {columns.map(({ key, width }) => <col className={width} key={key} />)}
+                {columns.map(({ key, width }) => (
+                  <col className={width} key={key} />
+                ))}
               </colgroup>
             ))}
-            <thead>
+            <thead className="sticky top-0 z-20">
               <tr className="bg-(--measurement-group)">
                 {groups.map(({ label, columns }, index) => (
                   <th
                     key={label}
                     className={cn(
-                      'border-b border-foreground/12 px-3 py-1.5 text-xs font-semibold tracking-wide text-primary/80 uppercase',
+                      'border-b border-foreground/12 px-3 py-2.5 text-xs font-semibold tracking-wide text-primary/80 uppercase',
                       index === 0 ? cn(pointColumnClass, 'bg-(--measurement-group)') : 'border-s'
                     )}
                     colSpan={columns.length}
@@ -201,7 +218,7 @@ export function MeasurementTable({ rows, total, sort, sortBy, editorialEntry }: 
                     >
                       <button
                         className={cn(
-                          'flex min-h-11 w-full items-start justify-between gap-1 px-3 py-2 text-start leading-tight font-semibold hover:text-primary hover:underline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent',
+                          'flex min-h-13 w-full items-start justify-between gap-1 p-3 text-start leading-tight font-semibold hover:text-primary hover:underline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent',
                           alignEnd && 'flex-row-reverse text-end'
                         )}
                         type="button"
@@ -270,32 +287,40 @@ export function MeasurementTable({ rows, total, sort, sortBy, editorialEntry }: 
           </table>
         </div>
         <div
-          className="sticky bottom-0 z-20 -mt-px pb-[calc(1rem+env(safe-area-inset-bottom))]"
+          className={cn(
+            'col-start-1 row-start-2 h-4 min-w-0 overflow-x-auto overflow-y-hidden overscroll-x-contain [@media(forced-colors:none)]:[&::-webkit-scrollbar]:h-4',
+            scrollRailClass
+          )}
           hidden={railWidth === 0}
+          ref={horizontalRailRef}
+          onScroll={onHorizontalRailScroll}
+          tabIndex={0}
+          role="region"
+          aria-label="Desplazamiento horizontal de la tabla"
+          aria-controls={scrollId}
         >
+          {/* A zero-area spacer would not contribute to the native scroll range. */}
+          <div aria-hidden="true" className="h-px" style={{ width: railWidth }} />
+        </div>
+        <div className="relative col-start-2 row-start-1" hidden={railHeight === 0}>
           <div
             className={cn(
-              'overflow-x-auto overflow-y-hidden overscroll-x-contain rounded-b-md border border-border bg-background focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent',
-              // A sized native scrollbar remains visible where overlay bars usually auto-hide.
-              '[@media(forced-colors:none)]:[&::-webkit-scrollbar]:h-3',
-              '[@media(forced-colors:none)]:[&::-webkit-scrollbar-track]:bg-background',
-              '[@media(forced-colors:none)]:[&::-webkit-scrollbar-thumb]:rounded-md [@media(forced-colors:none)]:[&::-webkit-scrollbar-thumb]:border-2 [@media(forced-colors:none)]:[&::-webkit-scrollbar-thumb]:border-background [@media(forced-colors:none)]:[&::-webkit-scrollbar-thumb]:bg-primary',
-              'not-[@supports_selector(::-webkit-scrollbar)]:[scrollbar-color:var(--color-primary)_var(--color-background)]',
-              'forced-colors:[scrollbar-color:auto]'
+              'absolute inset-0 overflow-x-hidden overflow-y-auto [@media(forced-colors:none)]:[&::-webkit-scrollbar]:w-4',
+              scrollRailClass
             )}
-            ref={railRef}
-            onScroll={onRailScroll}
+            ref={verticalRailRef}
+            onScroll={onVerticalRailScroll}
             tabIndex={0}
             role="region"
-            aria-label="Desplazamiento horizontal de la tabla"
+            aria-label="Desplazamiento vertical de la tabla"
             aria-controls={scrollId}
           >
-            <div aria-hidden="true" className="h-1" style={{ width: railWidth }} />
+            <div aria-hidden="true" className="w-px" style={{ height: railHeight }} />
           </div>
         </div>
       </div>
       <p id={descriptionId} className="sr-only">
-        Selecciona un encabezado para ordenar.
+        Desplaza la tabla vertical u horizontalmente para ver los datos. Selecciona un encabezado para ordenar.
       </p>
     </section>
   )

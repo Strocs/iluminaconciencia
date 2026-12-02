@@ -1,67 +1,107 @@
 import { useCallback, useRef, useState, type UIEvent } from 'react'
 
+const axes = {
+  x: { offset: 'scrollLeft', client: 'clientWidth', extent: 'scrollWidth', outer: 'offsetWidth' },
+  y: { offset: 'scrollTop', client: 'clientHeight', extent: 'scrollHeight', outer: 'offsetHeight' }
+} as const
+
+type Axis = keyof typeof axes
+
 const scrollTolerance = 0.5
 
+function railLength(viewport: HTMLDivElement, axis: Axis) {
+  const { client, extent, outer } = axes[axis]
+  const overflow = viewport[extent] - viewport[client]
+  // The external rail spans the border box; its range must match the inner viewport.
+  return overflow > 0 ? viewport[outer] + overflow : 0
+}
+
 export function useMeasurementOverflow() {
-  const [railWidth, setRailWidth] = useState(0)
-  const tableViewport = useRef<HTMLDivElement>(null)
-  const rail = useRef<HTMLDivElement>(null)
-  const mirroredOffsets = useRef(new WeakMap<HTMLDivElement, number>())
+  const [{ railWidth, railHeight }, setRailSizes] = useState({ railWidth: 0, railHeight: 0 })
+  const viewport = useRef<HTMLDivElement>(null)
+  const rails = useRef({ x: null as HTMLDivElement | null, y: null as HTMLDivElement | null })
+  const mirroredOffsets = useRef({ x: new WeakMap<HTMLDivElement, number>(), y: new WeakMap<HTMLDivElement, number>() })
 
-  const mirrorScroll = useCallback((source: HTMLDivElement, target: HTMLDivElement | null) => {
-    if (!target?.clientWidth) return
+  const mirrorScroll = useCallback((source: HTMLDivElement, target: HTMLDivElement | null, axis: Axis) => {
+    const { client, extent, offset } = axes[axis]
+    if (!target?.[client]) return
 
-    const limit = target.scrollWidth - target.clientWidth
-    const left = Math.min(Math.max(source.scrollLeft, 0), limit)
-    const previous = target.scrollLeft
-    if (Math.abs(previous - left) <= scrollTolerance) return
+    const position = Math.min(Math.max(source[offset], 0), target[extent] - target[client])
+    const previous = target[offset]
+    if (Math.abs(previous - position) <= scrollTolerance) return
 
-    target.scrollLeft = left
-    const actual = target.scrollLeft
-    if (actual !== previous) mirroredOffsets.current.set(target, actual)
+    target[offset] = position
+    if (target[offset] !== previous) mirroredOffsets.current[axis].set(target, target[offset])
   }, [])
 
-  const scrollRef = useCallback((element: HTMLDivElement | null) => {
-    tableViewport.current = element
-    if (!element) return
+  const scrollRef = useCallback(
+    (element: HTMLDivElement | null) => {
+      viewport.current = element
+      if (!element) return
 
-    const measure = () => {
-      const { clientWidth, scrollWidth } = element
-      const overflows = scrollWidth > clientWidth
-      setRailWidth(overflows ? scrollWidth : 0)
-      if (overflows) mirrorScroll(element, rail.current)
-      else if (rail.current?.matches(':focus')) element.focus({ preventScroll: true })
-    }
-    const observer = new ResizeObserver(measure)
-    observer.observe(element)
-    if (element.firstElementChild) observer.observe(element.firstElementChild)
-    measure()
+      const measure = () => {
+        const railWidth = railLength(element, 'x')
+        const railHeight = railLength(element, 'y')
+        const focused = element.ownerDocument.activeElement
+        if (focused && ((!railWidth && focused === rails.current.x) || (!railHeight && focused === rails.current.y))) {
+          element.focus({ preventScroll: true })
+        }
+        setRailSizes((current) =>
+          current.railWidth === railWidth && current.railHeight === railHeight ? current : { railWidth, railHeight }
+        )
 
-    return () => {
-      observer.disconnect()
-      tableViewport.current = null
-    }
-  }, [mirrorScroll])
+        if (railWidth) mirrorScroll(element, rails.current.x, 'x')
+        if (railHeight) mirrorScroll(element, rails.current.y, 'y')
+      }
+      const observer = new ResizeObserver(measure)
+      observer.observe(element)
+      if (element.firstElementChild) observer.observe(element.firstElementChild)
+      measure()
 
-  const railRef = useCallback((element: HTMLDivElement | null) => {
-    rail.current = element
-    // Sync after a width change has been committed, including when the rail first appears.
-    if (element && railWidth && tableViewport.current) mirrorScroll(tableViewport.current, element)
-  }, [mirrorScroll, railWidth])
+      return () => {
+        observer.disconnect()
+        viewport.current = null
+      }
+    },
+    [mirrorScroll]
+  )
 
-  function syncScroll(source: HTMLDivElement, target: HTMLDivElement | null) {
-    const expected = mirroredOffsets.current.get(source)
-    mirroredOffsets.current.delete(source)
-    // Native scroll events also fire after programmatic writes; don't echo those back.
-    if (expected !== undefined && Math.abs(source.scrollLeft - expected) <= scrollTolerance) return
-    mirrorScroll(source, target)
+  const horizontalRailRef = useCallback(
+    (element: HTMLDivElement | null) => {
+      rails.current.x = element
+      if (element && railWidth && viewport.current) mirrorScroll(viewport.current, element, 'x')
+    },
+    [mirrorScroll, railWidth]
+  )
+
+  const verticalRailRef = useCallback(
+    (element: HTMLDivElement | null) => {
+      rails.current.y = element
+      if (element && railHeight && viewport.current) mirrorScroll(viewport.current, element, 'y')
+    },
+    [mirrorScroll, railHeight]
+  )
+
+  function syncScroll(source: HTMLDivElement, target: HTMLDivElement | null, axis: Axis) {
+    const offsets = mirroredOffsets.current[axis]
+    const expected = offsets.get(source)
+    offsets.delete(source)
+    // Programmatic scrolling emits events too; suppress only the axis we wrote.
+    if (expected !== undefined && Math.abs(source[axes[axis].offset] - expected) <= scrollTolerance) return
+    mirrorScroll(source, target, axis)
   }
 
   return {
     scrollRef,
-    railRef,
+    horizontalRailRef,
+    verticalRailRef,
     railWidth,
-    onTableScroll: (event: UIEvent<HTMLDivElement>) => syncScroll(event.currentTarget, rail.current),
-    onRailScroll: (event: UIEvent<HTMLDivElement>) => syncScroll(event.currentTarget, tableViewport.current)
+    railHeight,
+    onTableScroll(event: UIEvent<HTMLDivElement>) {
+      syncScroll(event.currentTarget, rails.current.x, 'x')
+      syncScroll(event.currentTarget, rails.current.y, 'y')
+    },
+    onHorizontalRailScroll: (event: UIEvent<HTMLDivElement>) => syncScroll(event.currentTarget, viewport.current, 'x'),
+    onVerticalRailScroll: (event: UIEvent<HTMLDivElement>) => syncScroll(event.currentTarget, viewport.current, 'y')
   }
 }
