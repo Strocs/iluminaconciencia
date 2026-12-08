@@ -1,6 +1,6 @@
 'use client'
 
-import { Button } from '@/_components/Button'
+import { PublicationPagination } from '../../_components/PublicationPagination'
 import { PublicationCard } from '@/_features/publications/PublicationCard'
 import type { Article } from '@/_dal/articles/types'
 import { usePagination } from '@/_hooks/usePagination'
@@ -10,12 +10,8 @@ interface ArticleListProps {
 }
 
 export function ArticleList({ articles }: ArticleListProps) {
-  const { page, pageCount, startIndex, endIndex, hasPreviousPage, hasNextPage, previousPage, nextPage } = usePagination(
-    {
-      totalItems: articles.length,
-      pageSize: 8
-    }
-  )
+  const pagination = usePagination({ totalItems: articles.length, pageSize: 8 })
+  const { startIndex, endIndex } = pagination
   const pageArticles = articles.slice(startIndex, endIndex)
 
   if (articles.length === 0) {
@@ -41,36 +37,7 @@ export function ArticleList({ articles }: ArticleListProps) {
         ))}
       </ul>
 
-      {pageCount > 1 ? (
-        <nav
-          aria-label="Paginación de artículos"
-          className="order-last col-span-full flex flex-wrap items-center justify-center gap-4"
-        >
-          <Button
-            as="btn"
-            variant="neutral"
-            size="sm"
-            disabled={!hasPreviousPage}
-            onClick={() => void previousPage()}
-            aria-label="Mostrar publicaciones anteriores"
-          >
-            Anterior
-          </Button>
-          <p aria-live="polite" aria-atomic="true" className="font-body text-sm text-text">
-            Página {page} de {pageCount}
-          </p>
-          <Button
-            as="btn"
-            variant="neutral"
-            size="sm"
-            disabled={!hasNextPage}
-            onClick={() => void nextPage()}
-            aria-label="Mostrar publicaciones siguientes"
-          >
-            Siguiente
-          </Button>
-        </nav>
-      ) : null}
+      <PublicationPagination section="artículos" pagination={pagination} />
     </>
   )
 }

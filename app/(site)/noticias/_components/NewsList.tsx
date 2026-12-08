@@ -1,6 +1,6 @@
 'use client'
 
-import { Button } from '@/_components/Button'
+import { PublicationPagination } from '../../_components/PublicationPagination'
 import { PublicationCard } from '@/_features/publications/PublicationCard'
 import { usePagination } from '@/_hooks/usePagination'
 import type { NewsSummary } from '@/_dal/news/types'
@@ -10,9 +10,8 @@ interface NewsListProps {
 }
 
 export function NewsList({ news }: NewsListProps) {
-  const { page, pageCount, startIndex, endIndex, hasPreviousPage, hasNextPage, previousPage, nextPage } = usePagination(
-    { totalItems: news.length, pageSize: 8 }
-  )
+  const pagination = usePagination({ totalItems: news.length, pageSize: 8 })
+  const { startIndex, endIndex } = pagination
   const pageNews = news.slice(startIndex, endIndex)
 
   if (news.length === 0) {
@@ -38,36 +37,7 @@ export function NewsList({ news }: NewsListProps) {
         ))}
       </ul>
 
-      {pageCount > 1 && (
-        <nav
-          aria-label="Paginación de noticias"
-          className="order-last col-span-full flex flex-wrap items-center justify-center gap-4"
-        >
-          <Button
-            as="btn"
-            variant="neutral"
-            size="sm"
-            disabled={!hasPreviousPage}
-            onClick={() => void previousPage()}
-            aria-label="Mostrar noticias anteriores"
-          >
-            Anterior
-          </Button>
-          <p aria-live="polite" aria-atomic="true" className="font-body text-sm text-text">
-            Página {page} de {pageCount}
-          </p>
-          <Button
-            as="btn"
-            variant="neutral"
-            size="sm"
-            disabled={!hasNextPage}
-            onClick={() => void nextPage()}
-            aria-label="Mostrar noticias siguientes"
-          >
-            Siguiente
-          </Button>
-        </nav>
-      )}
+      <PublicationPagination section="noticias" pagination={pagination} />
     </>
   )
 }

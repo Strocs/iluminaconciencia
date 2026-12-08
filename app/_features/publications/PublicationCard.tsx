@@ -1,6 +1,5 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import { BrandStarIcon } from '@/_components/BrandStarIcon'
 import { ArrowIcon } from '@/_components/icons/Arrow'
 
 interface PublicationCardProps {
@@ -13,7 +12,6 @@ interface PublicationCardProps {
   external?: boolean
   headingAs?: 'h2' | 'h3'
   description?: string
-  category?: string
 }
 
 export function PublicationCard({ headingAs: Heading = 'h3', ...props }: PublicationCardProps) {
@@ -34,17 +32,9 @@ export function PublicationCard({ headingAs: Heading = 'h3', ...props }: Publica
         </div>
       )}
       <div className="flex min-w-0 flex-1 flex-col gap-2">
-        <div className="flex flex-wrap items-center gap-2">
-          <p className="text-xs text-primary uppercase">
-            <time dateTime={props.publishedAt}>{props.publishedAtLabel}</time>
-          </p>
-          {props.category && (
-            <>
-              <BrandStarIcon className="text-primary" />
-              <span className="rounded-xs bg-foreground/40 px-2 py-0.5 text-xs text-background">{props.category}</span>
-            </>
-          )}
-        </div>
+        <p className="text-xs text-primary uppercase">
+          <time dateTime={props.publishedAt}>{props.publishedAtLabel}</time>
+        </p>
         <Heading className="line-clamp-2 font-heading text-[clamp(1.25rem,1.8vw,1.55rem)] leading-tight text-balance text-foreground transition-colors duration-200 group-hover:text-primary motion-reduce:transition-none">
           {props.title}
         </Heading>
