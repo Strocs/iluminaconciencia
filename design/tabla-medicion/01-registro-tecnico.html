@@ -1,0 +1,560 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Registro técnico · IluminAconciencia</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --background: #0e0929;
+      --foreground: #fcf8ff;
+      --primary: #f4bd63;
+      --text: rgb(252 248 255 / 80%);
+      --muted: rgb(252 248 255 / 69%);
+      --border: rgb(244 189 99 / 50%);
+      --rule: rgb(244 189 99 / 20%);
+      --accent: #ff5a3d;
+      --bortle-3: #4a6abc;
+      --bortle-4: #55ad83;
+      --bortle-8: #f2edf5;
+      --serif: Georgia, Cambria, 'Times New Roman', Times, serif;
+      --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body {
+      margin: 0;
+      color: var(--text);
+      background: var(--background);
+      font: 16px/1.625 var(--sans);
+    }
+    h1, h2, p, dl, dd { margin: 0; }
+    h1, h2 { color: var(--foreground); font-family: var(--serif); }
+    a { color: var(--primary); text-underline-offset: 4px; }
+    button, input, select { font: inherit; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .wrap { width: min(calc(100% - 32px), 1536px); margin-inline: auto; }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    .masthead { border-bottom: 1px solid var(--rule); }
+    .masthead .wrap {
+      min-height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 24px;
+      flex-wrap: wrap;
+      padding-block: 8px;
+    }
+    .brand { display: inline-flex; align-items: center; gap: 8px; color: var(--foreground); font: 700 22px/1.25 var(--serif); text-decoration: none; }
+    svg { display: block; }
+    .brand svg, .deck svg { width: 12px; flex: 0 0 12px; color: var(--primary); }
+    .site-link { font-size: 14px; }
+    main { padding-block: 16px 48px; }
+    .breadcrumbs { display: flex; flex-wrap: wrap; gap: 0 8px; font-size: 14px; }
+    .breadcrumbs [aria-current] { color: var(--text); }
+    .section-heading { display: grid; gap: 16px; text-align: center; padding-block: 48px; }
+    .eyebrow { font-size: 12px; line-height: 16px; font-weight: 300; letter-spacing: 3px; text-transform: uppercase; color: var(--primary); }
+    .title-line { display: flex; align-items: center; justify-content: center; gap: 16px; }
+    .title-line::before, .title-line::after { content: ''; flex: 1; height: 1px; }
+    .title-line::before { background: linear-gradient(to left, var(--border), transparent); }
+    .title-line::after { background: linear-gradient(to right, var(--border), transparent); }
+    h1 { font-size: 48px; line-height: 1; letter-spacing: .025em; font-weight: 800; }
+    .deck { display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--foreground); font-weight: 300; letter-spacing: .025em; }
+    .layout { display: grid; gap: 40px; }
+    .record, .sidebar { min-width: 0; }
+    .context {
+      display: grid;
+      grid-template-columns: .85fr 1fr 1.35fr;
+      background: rgb(244 189 99 / 5%);
+      border-block: 1px solid var(--rule);
+    }
+    .context div { min-width: 0; padding: 12px 16px; }
+    .context div + div { border-left: 1px solid var(--rule); }
+    .context dt, .families th {
+      color: var(--primary);
+      font-size: 12px;
+      line-height: 16px;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+    .context dd { color: var(--foreground); font-size: 14px; line-height: 20px; margin-top: 4px; }
+    .context small { color: var(--muted); font-size: 12px; }
+    .table-toolbar { display: flex; gap: 8px 16px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-top: 24px; }
+    .table-toolbar h2 { font-size: 30px; font-weight: 400; line-height: 1.25; }
+    .table-tools { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; font-size: 14px; }
+    .count { font-variant-numeric: tabular-nums; }
+    .scroll-note, .definition { font-size: 14px; color: var(--text); }
+    .scroll-note { margin-block: 4px 12px; }
+    .definition { margin-top: 12px; max-width: 76ch; }
+    .definition strong { color: var(--foreground); }
+    .grid-scroll {
+      max-width: 100%;
+      overflow-x: scroll;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      scrollbar-color: var(--primary) rgb(244 189 99 / 16%);
+      scrollbar-width: auto;
+    }
+    .grid-scroll:focus-visible { outline-color: var(--primary); }
+    .grid-scroll::-webkit-scrollbar { height: 16px; }
+    .grid-scroll::-webkit-scrollbar-track { background: rgb(244 189 99 / 16%); }
+    .grid-scroll::-webkit-scrollbar-thumb { background: var(--primary); border: 3px solid var(--background); border-radius: 8px; }
+    .grid-scroll::-webkit-scrollbar-button { display: none; }
+    table {
+      width: 1724px;
+      border-collapse: separate;
+      border-spacing: 0;
+      table-layout: fixed;
+      font-size: 14px;
+      line-height: 20px;
+    }
+    .families th { padding: 10px 12px; background: rgb(244 189 99 / 10%); border-bottom: 1px solid var(--rule); }
+    .families th:nth-child(2) { background: rgb(244 189 99 / 17%); }
+    th, td { padding: 12px; vertical-align: middle; text-align: left; }
+    thead .fields th { color: var(--foreground); background: rgb(252 248 255 / 5%); border-bottom: 1px solid var(--border); }
+    tbody tr > * {
+      border-bottom: 1px solid var(--rule);
+      background: var(--background);
+    }
+    tbody tr:nth-child(even) > * { background: linear-gradient(rgb(252 248 255 / 3%), rgb(252 248 255 / 3%)), var(--background); }
+    .edge { border-left: 1px solid var(--border); }
+    .number { text-align: right; font-variant-numeric: tabular-nums; }
+    .unit { display: block; font-size: 12px; line-height: 16px; font-weight: 400; color: var(--muted); }
+    thead .fields .metric, tbody .metric {
+      color: var(--primary);
+      background: linear-gradient(rgb(244 189 99 / 8%), rgb(244 189 99 / 8%)), var(--background);
+      font-weight: 700;
+    }
+    tbody .metric { font-size: 16px; }
+    .stub { color: var(--foreground); font-weight: 650; }
+    .sort {
+      position: relative;
+      display: block;
+      width: 100%;
+      padding: 2px 0;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      font-weight: inherit;
+      text-align: inherit;
+      cursor: pointer;
+    }
+    .sort:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .sort:focus-visible { outline-offset: 1px; }
+    .sort-mark {
+      position: absolute;
+      inset-block-start: 2px;
+      inset-inline-end: -10px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 400;
+    }
+    [aria-sort] .sort-mark { color: var(--primary); font-weight: 800; }
+    .missing { color: var(--muted); font-size: 12px; white-space: nowrap; }
+    .state { display: inline-block; color: var(--foreground); white-space: nowrap; font-size: 13px; }
+    .state::before {
+      content: '';
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      margin-right: 6px;
+      border-radius: 50%;
+      background: var(--primary);
+    }
+    .state.offline::before { background: none; border: 1px solid var(--muted); }
+    .level { display: inline-block; padding-inline: 6px; border-bottom: 2px solid; color: var(--foreground); }
+    .bortle-3 .level { border-color: var(--bortle-3); }
+    .bortle-4 .level { border-color: var(--bortle-4); }
+    .bortle-8 .level { border-color: var(--bortle-8); }
+    .empty { padding: 24px 16px; border-top: 1px solid var(--rule); }
+    .empty strong { display: block; color: var(--foreground); }
+    .sidebar { display: grid; align-content: start; gap: 24px; }
+    .filter-panel { min-width: 0; padding: 16px; border: 1px solid var(--border); border-radius: 6px; background: var(--background); }
+    .filter-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+    .filter-head h2, .editorial h2 { font-size: 20px; font-weight: 400; line-height: 1.25; }
+    .filter-head h2 { color: var(--primary); }
+    .filter-form { display: grid; gap: 12px; font-size: 14px; line-height: 20px; }
+    .field { min-width: 0; display: grid; gap: 4px; color: var(--foreground); }
+    .field input, .field select {
+      width: 100%;
+      min-width: 0;
+      min-height: 38px;
+      padding: 8px 12px;
+      color: var(--foreground);
+      background: var(--background);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+    .field select { color: var(--primary); font-weight: 600; cursor: pointer; }
+    .field input::placeholder { color: var(--muted); opacity: 1; }
+    .button {
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+      min-height: 36px;
+      padding: 4px 16px;
+      border: 1px solid var(--primary);
+      border-radius: 4px;
+      background: transparent;
+      color: var(--primary);
+      font: 600 14px/20px var(--sans);
+      text-align: center;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .button:hover { background: var(--primary); color: var(--background); }
+    .reset { margin-top: 4px; border-color: var(--border); }
+    .editorial .button { margin-top: 12px; }
+    .separator { display: flex; align-items: center; gap: 12px; color: rgb(244 189 99 / 40%); }
+    .separator::before, .separator::after { content: ''; flex: 1; height: 1px; background: var(--rule); }
+    .separator svg { width: 24px; }
+    #dialog-filtros {
+      width: min(calc(100% - 32px), 28rem);
+      max-height: calc(100% - 32px);
+      margin: auto;
+      padding: 0;
+      overflow: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--background);
+      color: var(--foreground);
+    }
+    #dialog-filtros::backdrop { background: rgb(14 9 41 / 85%); }
+    #dialog-filtros .filter-panel { border: 0; }
+    #abrir-filtros, #cerrar-filtros, #conteo-dialogo { display: none; }
+    #dialog-filtros #cerrar-filtros { display: inline-flex; }
+    #dialog-filtros #conteo-dialogo { display: block; margin-top: 12px; font-size: 14px; }
+    @media (min-width: 760px) {
+      .wrap { width: min(calc(100% - 64px), 1536px); }
+      .fields .stub, tbody .stub {
+        position: sticky;
+        left: 0;
+        z-index: 1;
+        border-right: 1px solid var(--rule);
+      }
+      thead .fields .stub { background: linear-gradient(rgb(252 248 255 / 5%), rgb(252 248 255 / 5%)), var(--background); }
+    }
+    @media (min-width: 96rem) { .layout { grid-template-columns: minmax(0, 1fr) 17rem; } }
+    @media (width < 96rem) {
+      .enhanced #abrir-filtros { display: inline-flex; }
+      .enhanced #filtros-en-linea { display: none; }
+    }
+    @media (max-width: 639px) {
+      h1 { font-size: 30px; line-height: 1.25; }
+      .title-line::before, .title-line::after { display: none; }
+      .deck { align-items: baseline; }
+      .deck svg { align-self: flex-start; margin-top: 7px; }
+      .context { grid-template-columns: 1fr; }
+      .context div { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 8px; align-items: baseline; padding: 8px 12px; }
+      .context div + div { border-left: none; border-top: 1px solid var(--rule); }
+      .context dd { margin: 0; }
+      .context small { display: block; }
+      .table-toolbar h2 { font-size: 24px; }
+    }
+    @media (forced-colors: active) {
+      .grid-scroll { scrollbar-color: auto; }
+      .fields .stub, tbody .stub { background: Canvas !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="wrap">
+      <a href="/" class="brand"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M8 0C10.8 5.2 10.8 5.2 16 8C10.8 10.8 10.8 10.8 8 16C5.2 10.8 5.2 10.8 0 8C5.2 5.2 5.2 5.2 8 0Z"/></svg>IluminAconciencia</a>
+      <a href="/medicion" class="site-link">Cómo medimos</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <nav class="breadcrumbs" aria-label="Ruta de navegación">
+      <a href="/">Inicio</a><span aria-hidden="true">/</span>
+      <a href="/medicion">Medición</a><span aria-hidden="true">/</span>
+      <span aria-current="page">Tabla de datos</span>
+    </nav>
+    <header class="section-heading">
+      <p class="eyebrow">Medición</p>
+      <div class="title-line"><h1>Registro técnico</h1></div>
+      <p class="deck"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M8 0C10.8 5.2 10.8 5.2 16 8C10.8 10.8 10.8 10.8 8 16C5.2 10.8 5.2 10.8 0 8C5.2 5.2 5.2 5.2 8 0Z"/></svg>Puntos de medición del brillo del cielo nocturno.</p>
+    </header>
+
+    <div class="layout">
+      <section class="record" aria-labelledby="puntos-title">
+        <dl class="context">
+          <div><dt>Período del resumen</dt><dd><time datetime="2026-10-01">1</time>–<time datetime="2026-10-31">31 oct 2026</time></dd></div>
+          <div><dt>Última actualización</dt><dd><time datetime="2026-11-30">30 nov 2026</time> <small>· Chile continental</small></dd></div>
+          <div><dt>Fuente</dt><dd>Catálogo publicado de IluminAconciencia <small>· API</small></dd></div>
+        </dl>
+
+        <div class="table-toolbar">
+          <h2 id="puntos-title">Puntos de medición</h2>
+          <div class="table-tools">
+            <p id="conteo" class="count" role="status" aria-atomic="true">7 de 7 puntos de la selección</p>
+            <button id="abrir-filtros" class="button" type="button" aria-haspopup="dialog" aria-controls="dialog-filtros">Filtros</button>
+          </div>
+        </div>
+        <p id="guia-tabla" class="scroll-note">Selección de 7 de los 37 puntos publicados. Desplaza la tabla horizontalmente para ver todas las columnas.</p>
+        <div class="grid-scroll" tabindex="0" role="region" aria-labelledby="puntos-title" aria-describedby="guia-tabla">
+          <table aria-describedby="nota-magnitud">
+            <caption class="sr-only">Datos por punto de medición: resumen del período, últimas lecturas y ubicación técnica</caption>
+            <colgroup><col style="width:212px"><col style="width:108px"><col style="width:94px"><col style="width:90px"><col style="width:100px"></colgroup>
+            <colgroup><col style="width:128px"><col style="width:76px"></colgroup>
+            <colgroup><col style="width:126px"><col style="width:118px"><col style="width:118px"><col style="width:88px"><col style="width:80px"></colgroup>
+            <colgroup><col style="width:112px"><col style="width:112px"><col style="width:162px"></colgroup>
+            <thead>
+              <tr class="families">
+                <th scope="colgroup" colspan="5">Estación</th>
+                <th scope="colgroup" colspan="2" class="edge">Resumen</th>
+                <th scope="colgroup" colspan="5" class="edge">Operación / Últimas lecturas</th>
+                <th scope="colgroup" colspan="3" class="edge">Ubicación técnica</th>
+              </tr>
+              <tr class="fields">
+                <th scope="col" class="stub"><button class="sort" type="button">Punto <span class="sort-mark" aria-hidden="true">↕</span></button></th>
+                <th scope="col"><button class="sort" type="button">Localidad <span class="sort-mark" aria-hidden="true">↕</span></button></th>
+                <th scope="col"><button class="sort" type="button">Comuna <span class="sort-mark" aria-hidden="true">↕</span></button></th>
+                <th scope="col"><button class="sort" type="button">Región <span class="sort-mark" aria-hidden="true">↕</span></button></th>
+                <th scope="col"><button class="sort" type="button">Instrumento <span class="sort-mark" aria-hidden="true">↕</span></button></th>
+                <th scope="col" class="number metric edge"><button class="sort" type="button" data-sort="number">Magnitud media <span class="sort-mark" aria-hidden="true">↕</span></button><span class="unit">mag/arcsec²</span></th>
+                <th scope="col" class="number"><button class="sort" type="button" data-sort="number">Bortle <span class="sort-mark" aria-hidden="true">↕</span></button></th>
+                <th scope="col" class="edge"><button class="sort" type="button">Estado <span class="sort-mark" aria-hidden="true">↕</span></button></th>
+                <th scope="col" class="number"><button class="sort" type="button" data-sort="datetime">Última actualización <span class="sort-mark" aria-hidden="true">↕</span></button><span class="unit">Hora local</span></th>
+                <th scope="col" class="number"><button class="sort" type="button" data-sort="number">Última magnitud <span class="sort-mark" aria-hidden="true">↕</span></button><span class="unit">mag/arcsec²</span></th>
+                <th scope="col" class="number"><button class="sort" type="button" data-sort="number">Temp. ambiente <span class="sort-mark" aria-hidden="true">↕</span></button><span class="unit">°C</span></th>
+                <th scope="col" class="number"><button class="sort" type="button" data-sort="number">Temp. cielo <span class="sort-mark" aria-hidden="true">↕</span></button><span class="unit">°C</span></th>
+                <th scope="col" class="number edge"><button class="sort" type="button" data-sort="number">Latitud <span class="sort-mark" aria-hidden="true">↕</span></button><span class="unit">grados</span></th>
+                <th scope="col" class="number"><button class="sort" type="button" data-sort="number">Longitud <span class="sort-mark" aria-hidden="true">↕</span></button><span class="unit">grados</span></th>
+                <th scope="col"><button class="sort" type="button">Financiamiento <span class="sort-mark" aria-hidden="true">↕</span></button></th>
+              </tr>
+            </thead>
+            <tbody>
+            <tr>
+              <th scope="row" class="stub">Astrocamping Viento Sur</th>
+              <td>Peral Ojo de Agua</td><td>Ovalle</td><td>Coquimbo</td><td>TESS-W</td>
+              <td class="number metric edge">21,56</td>
+              <td class="number bortle-3"><span class="level">3</span></td>
+              <td class="edge"><span class="state">En línea</span></td>
+              <td class="number"><time datetime="2026-11-30T19:24">19:24</time></td>
+              <td class="number"><span class="missing">Sin datos</span></td><td class="number">19,96</td><td class="number">16,06</td>
+              <td class="number edge">−30,569483</td><td class="number">−71,641165</td><td>FIC-R Región de Coquimbo 2022</td>
+            </tr>
+            <tr>
+              <th scope="row" class="stub">Escuela Clemencia Villarroel</th>
+              <td>Cárcamo</td><td>Illapel</td><td>Coquimbo</td><td>TESS-W</td>
+              <td class="number metric edge">20,88</td>
+              <td class="number bortle-4"><span class="level">4</span></td>
+              <td class="edge"><span class="state">En línea</span></td>
+              <td class="number"><time datetime="2026-11-30T19:24">19:24</time></td>
+              <td class="number"><span class="missing">Sin datos</span></td><td class="number">22,74</td><td class="number">6,77</td>
+              <td class="number edge">−31,590408</td><td class="number">−71,066628</td><td>ESO Comité Mixto-Gobierno de Chile 2021</td>
+            </tr>
+            <tr>
+              <th scope="row" class="stub">Escuela José Miguel Carrera</th>
+              <td>Huasco</td><td>Huasco</td><td>Atacama</td><td>TESS-W</td>
+              <td class="number metric edge">17,18</td>
+              <td class="number bortle-8"><span class="level">8</span></td>
+              <td class="edge"><span class="state">En línea</span></td>
+              <td class="number"><time datetime="2026-11-30T19:24">19:24</time></td>
+              <td class="number"><span class="missing">Sin datos</span></td><td class="number">21,56</td><td class="number">7,60</td>
+              <td class="number edge">−28,469842</td><td class="number">−71,218991</td><td>ESO Comité Mixto-Gobierno de Chile 2021</td>
+            </tr>
+            <tr>
+              <th scope="row" class="stub">Estancia Yerba Buena</th>
+              <td>Yerba Buena</td><td>La Higuera</td><td>Coquimbo</td><td>TESS-W</td>
+              <td class="number metric edge">21,48</td>
+              <td class="number bortle-3"><span class="level">3</span></td>
+              <td class="edge"><span class="state">En línea</span></td>
+              <td class="number"><time datetime="2026-11-30T19:24">19:24</time></td>
+              <td class="number"><span class="missing">Sin datos</span></td><td class="number">21,79</td><td class="number">3,11</td>
+              <td class="number edge">−29,573511</td><td class="number">−71,300164</td><td>FIC-R Región de Coquimbo 2022</td>
+            </tr>
+            <tr>
+              <th scope="row" class="stub">Estero Derecho</th>
+              <td>Estero Derecho</td><td>Paihuano</td><td>Coquimbo</td><td>TESS-4C</td>
+              <td class="number metric edge">20,62</td>
+              <td class="number bortle-4"><span class="level">4</span></td>
+              <td class="edge"><span class="state offline">Fuera de línea</span></td>
+              <td class="number"><span class="missing">Sin datos</span></td>
+              <td class="number"><span class="missing">Sin datos</span></td><td class="number"><span class="missing">Sin datos</span></td><td class="number"><span class="missing">Sin datos</span></td>
+              <td class="number edge">−30,384081</td><td class="number">−70,412849</td><td>FIC-R Región de Coquimbo 2022</td>
+            </tr>
+            <tr>
+              <th scope="row" class="stub">Estación Retorno</th>
+              <td>Tilama</td><td>Los Vilos</td><td>Coquimbo</td><td>TESS-W</td>
+              <td class="number metric edge">21,47</td>
+              <td class="number bortle-3"><span class="level">3</span></td>
+              <td class="edge"><span class="state">En línea</span></td>
+              <td class="number"><time datetime="2026-11-30T19:24">19:24</time></td>
+              <td class="number">7,61</td><td class="number">20,89</td><td class="number">2,30</td>
+              <td class="number edge">−32,083518</td><td class="number">−71,163766</td><td>FIC-R Región de Coquimbo 2022</td>
+            </tr>
+            <tr>
+              <th scope="row" class="stub">Observatorio Solaris</th>
+              <td>Rivadavia</td><td>Paihuano</td><td>Coquimbo</td><td>TESS-W</td>
+              <td class="number metric edge">20,96</td>
+              <td class="number bortle-4"><span class="level">4</span></td>
+              <td class="edge"><span class="state">En línea</span></td>
+              <td class="number"><time datetime="2026-11-30T19:24">19:24</time></td>
+              <td class="number">8,33</td><td class="number">0</td><td class="number">0</td>
+              <td class="number edge">−29,985083</td><td class="number">−70,546736</td><td>FIC-R Región de Coquimbo 2022</td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+        <p id="sin-resultados" class="empty" hidden><strong>No hay puntos que coincidan con los filtros.</strong> Cambia los criterios o usa «Limpiar filtros» para volver a ver la selección.</p>
+        <p id="nota-magnitud" class="definition"><strong>Magnitud media:</strong> valor de resumen informado por el catálogo para el período indicado. La última magnitud y las temperaturas corresponden a las lecturas más recientes disponibles. «Sin datos» indica que el catálogo no informa un valor.</p>
+      </section>
+
+      <aside class="sidebar" aria-label="Filtros y contenido editorial">
+        <div id="filtros-en-linea">
+          <section id="panel-filtros" class="filter-panel" aria-labelledby="filtros-title">
+            <div class="filter-head">
+              <h2 id="filtros-title">Filtrar puntos</h2>
+              <button id="cerrar-filtros" class="button" type="button">Cerrar</button>
+            </div>
+            <form id="form-filtros" class="filter-form">
+              <div class="field">
+                <label for="busqueda">Buscar punto</label>
+                <input type="search" id="busqueda" name="busqueda" placeholder="Nombre, localidad o comuna">
+              </div>
+              <div class="field">
+                <label for="region">Región</label>
+                <select id="region" name="region"><option value="">Todas las regiones</option><option>Atacama</option><option>Coquimbo</option></select>
+              </div>
+              <div class="field">
+                <label for="instrumento">Instrumento</label>
+                <select id="instrumento" name="instrumento"><option value="">Todos los instrumentos</option><option>TESS-W</option><option>TESS-4C</option></select>
+              </div>
+              <div class="field">
+                <label for="estado">Estado operativo</label>
+                <select id="estado" name="estado"><option value="">Todos los estados</option><option>En línea</option><option>Fuera de línea</option></select>
+              </div>
+              <div class="field">
+                <label for="bortle">Escala Bortle</label>
+                <select id="bortle" name="bortle"><option value="">Todos los niveles</option><option>3</option><option>4</option><option>8</option></select>
+              </div>
+              <button class="button reset" type="reset">Limpiar filtros</button>
+            </form>
+            <p id="conteo-dialogo" class="count" role="status" aria-atomic="true">7 de 7 puntos de la selección</p>
+          </section>
+        </div>
+        <div class="separator" aria-hidden="true"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M8 0C10.8 5.2 10.8 5.2 16 8C10.8 10.8 10.8 10.8 8 16C5.2 10.8 5.2 10.8 0 8C5.2 5.2 5.2 5.2 8 0Z"/></svg></div>
+        <section class="editorial">
+          <h2>Últimas noticias</h2>
+          <a href="/noticias" class="button">Ver todas las noticias <span aria-hidden="true">→</span></a>
+        </section>
+        <section class="editorial">
+          <h2>Últimos artículos</h2>
+          <a href="/articulos" class="button">Ver todos los artículos <span aria-hidden="true">→</span></a>
+        </section>
+      </aside>
+    </div>
+  </main>
+  <dialog id="dialog-filtros" aria-labelledby="filtros-title"></dialog>
+
+  <script>
+    const form = document.querySelector('#form-filtros');
+    const body = document.querySelector('tbody');
+    const rows = Array.from(body.rows);
+    const counts = document.querySelectorAll('#conteo, #conteo-dialogo');
+    const empty = document.querySelector('#sin-resultados');
+    const fold = (text) => text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLocaleLowerCase('es');
+    const cell = (row, index) => row.cells[index].textContent.trim();
+
+    function filter() {
+      const fields = new FormData(form);
+      const terms = fold(fields.get('busqueda')).trim().split(/\s+/);
+      const criteria = [['region', 3], ['instrumento', 4], ['estado', 7], ['bortle', 6]];
+      let visible = 0;
+      for (const row of rows) {
+        const search = fold([0, 1, 2].map((index) => cell(row, index)).join(' '));
+        row.hidden = !terms.every((term) => search.includes(term)) ||
+          !criteria.every(([name, index]) => !fields.get(name) || fields.get(name) === cell(row, index));
+        if (!row.hidden) visible++;
+      }
+      const label = visible === 1 ? ' punto de la selección' : ' puntos de la selección';
+      const result = visible + ' de ' + rows.length + label;
+      for (const count of counts) {
+        if (count.textContent !== result) count.textContent = result;
+      }
+      empty.hidden = visible !== 0;
+    }
+
+    form.addEventListener('input', filter);
+    form.addEventListener('submit', (event) => event.preventDefault());
+    form.addEventListener('reset', () => setTimeout(filter, 0));
+
+    const collator = new Intl.Collator('es', { sensitivity: 'base' });
+    function sortValue(row, index, type) {
+      const field = row.cells[index];
+      if (field.querySelector('.missing')) return null;
+      if (type === 'datetime') return field.querySelector('time').dateTime;
+      const value = cell(row, index);
+      return type === 'number' ? Number(value.replace('−', '-').replace(',', '.')) : value;
+    }
+    for (const button of document.querySelectorAll('.sort')) {
+      button.addEventListener('click', () => {
+        const heading = button.closest('th');
+        const ascending = heading.getAttribute('aria-sort') !== 'ascending';
+        const index = heading.cellIndex;
+        const type = button.dataset.sort;
+        for (const active of document.querySelectorAll('th[aria-sort]')) {
+          active.removeAttribute('aria-sort');
+          active.querySelector('.sort-mark').textContent = '↕';
+        }
+        heading.setAttribute('aria-sort', ascending ? 'ascending' : 'descending');
+        button.querySelector('.sort-mark').textContent = ascending ? '↑' : '↓';
+        const sorted = [...rows].sort((a, b) => {
+          const left = sortValue(a, index, type);
+          const right = sortValue(b, index, type);
+          if (left === null || right === null) {
+            return Number(left === null) - Number(right === null);
+          }
+          // Los valores ISO locales se ordenan cronológicamente sin convertir la zona horaria.
+          const difference = type === 'number' ? left - right
+            : type === 'datetime' ? Number(left > right) - Number(left < right)
+            : collator.compare(left, right);
+          return ascending ? difference : -difference;
+        });
+        body.append(...sorted);
+      });
+    }
+
+    const dialog = document.querySelector('#dialog-filtros');
+    const panel = document.querySelector('#panel-filtros');
+    const home = document.querySelector('#filtros-en-linea');
+    const open = document.querySelector('#abrir-filtros');
+    const close = document.querySelector('#cerrar-filtros');
+    const wide = matchMedia('(min-width: 96rem)');
+    const search = document.querySelector('#busqueda');
+    if (typeof dialog.showModal === 'function') {
+      document.documentElement.classList.add('enhanced');
+      open.addEventListener('click', () => {
+        dialog.append(panel);
+        dialog.showModal();
+        search.focus();
+      });
+      close.addEventListener('click', () => dialog.close());
+      dialog.addEventListener('close', () => {
+        home.append(panel);
+        (wide.matches ? search : open).focus();
+      });
+      wide.addEventListener('change', () => {
+        if (wide.matches && dialog.open) dialog.close();
+        else if (!wide.matches && panel.contains(document.activeElement)) open.focus();
+      });
+    }
+  </script>
+</body>
+</html>

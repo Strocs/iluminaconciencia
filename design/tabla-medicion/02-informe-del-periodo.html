@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Informe del período · IluminAconciencia</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --background: #0e0929;
+      --foreground: #fcf8ff;
+      --primary: #f4bd63;
+      --text: rgb(252 248 255 / 80%);
+      --border: rgb(244 189 99 / 50%);
+      --rule: rgb(244 189 99 / 22%);
+      --tint: rgb(244 189 99 / 8%);
+      --wash: rgb(252 248 255 / 3%);
+      --accent: #ff5a3d;
+      --serif: Georgia, Cambria, 'Times New Roman', Times, serif;
+      --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; background: var(--background); color: var(--text); font: 16px/1.625 var(--sans); }
+    h1, h2, h3, p { margin: 0; }
+    h1, h2, h3 { color: var(--foreground); font-family: var(--serif); }
+    a { color: var(--primary); text-underline-offset: .22em; }
+    button, input, select { font: inherit; color: inherit; }
+    button, select { cursor: pointer; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .frame { width: min(100% - 2 * clamp(16px, 3.1vw, 52px), 100rem); margin-inline: auto; }
+    .mast { border-bottom: 1px solid var(--rule); }
+    .mast-inner { min-height: 68px; display: flex; flex-wrap: wrap; gap: 8px 32px; align-items: center; justify-content: space-between; padding-block: 12px; }
+    .brand { display: inline-flex; gap: 10px; align-items: center; color: var(--foreground); font: 600 22px/1.2 var(--serif); }
+    .brand svg, .star-rule svg { flex: none; color: var(--primary); }
+    .mast-note, .breadcrumb { font-size: 14px; }
+    .breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-block: 20px 24px; }
+    .breadcrumb span[aria-hidden] { color: var(--primary); }
+    .layout { display: grid; gap: 40px; }
+    main, aside { min-width: 0; }
+    .eyebrow { font: 400 12px/16px var(--sans); letter-spacing: 3px; text-transform: uppercase; color: var(--primary); }
+    .report-head h1 { margin-block: 8px 4px; font-size: clamp(30px, 4.25vw, 48px); line-height: 1.08; letter-spacing: .025em; }
+    .report-head > p:last-child { letter-spacing: .025em; }
+    .star-rule { display: flex; gap: 16px; align-items: center; margin-block: 16px 24px; }
+    .star-rule::before, .star-rule::after { content: ''; height: 1px; }
+    .star-rule::before { width: 32px; background: var(--border); }
+    .star-rule::after { flex: 1; background: linear-gradient(90deg, var(--border), transparent); }
+    .period { display: grid; grid-template-columns: minmax(0, 1fr); border-block: 1px solid var(--border); background: var(--wash); }
+    .period-date { padding: 20px 24px; background: linear-gradient(115deg, var(--tint), transparent); border-inline-start: 2px solid var(--primary); }
+    .period-date h2 { color: var(--primary); margin-block: 8px; font-weight: 400; font-size: clamp(30px, 4.35vw, 64px); line-height: 1.02; letter-spacing: -.035em; }
+    .period-range { font-size: 14px; font-variant-numeric: tabular-nums; }
+    .method { display: grid; align-content: center; gap: 8px; padding: 16px 24px; border-top: 1px solid var(--rule); font-size: 14px; line-height: 1.55; }
+    .method strong { color: var(--foreground); font-weight: 600; }
+    .catalog { margin-top: 32px; }
+    .catalog h2 { font-size: 30px; line-height: 1.25; }
+    .table-tools { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+    .count { color: var(--foreground); font-size: 14px; font-variant-numeric: tabular-nums; }
+    .scroll-tip { margin-block: 8px 12px; font-size: 14px; }
+    .table-scroll { container-type: inline-size; max-width: 100%; overflow-x: auto; border: 1px solid var(--border); border-radius: 6px; scrollbar-color: var(--primary) var(--background); scroll-padding-inline: 4px; }
+    .table-scroll:focus-visible { outline-color: var(--primary); }
+    @supports selector(::-webkit-scrollbar) {
+      .table-scroll { scrollbar-color: auto; }
+      .table-scroll::-webkit-scrollbar { height: 16px; }
+      .table-scroll::-webkit-scrollbar-track { background: var(--background); border-top: 1px solid var(--rule); }
+      .table-scroll::-webkit-scrollbar-thumb { background: var(--primary); border: 3px solid var(--background); border-radius: 8px; }
+      .table-scroll::-webkit-scrollbar-button { display: none; }
+    }
+    table { width: 100%; min-width: 124rem; table-layout: fixed; border-spacing: 0; text-align: left; font: 14px/20px var(--sans); }
+    caption { text-align: left; color: var(--text); }
+    caption span { display: block; position: sticky; inset-inline-start: 0; width: 100cqi; padding: 10px 12px; }
+    .groups th { padding: 8px 12px; color: var(--primary); background: var(--tint); border-block: 1px solid var(--rule); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; }
+    .groups th:nth-child(2) { background: rgb(244 189 99 / 14%); }
+    .groups th + th, .start { border-inline-start: 1px solid var(--rule); }
+    .columns th { padding: 0; color: var(--primary); font-weight: 600; border-bottom: 1px solid var(--border); }
+    .sort { display: flex; min-height: 60px; width: 100%; height: 100%; align-items: center; gap: 6px; border: 0; padding: 8px 12px; text-align: inherit; background: transparent; }
+    .sort:hover { background: var(--tint); }
+    .sort:focus-visible { outline-offset: -2px; }
+    .sort small { display: block; font: 400 12px/16px var(--sans); color: var(--text); white-space: nowrap; }
+    .sort [aria-hidden] { margin-inline-start: auto; color: var(--text); }
+    [aria-sort] .sort [aria-hidden] { color: var(--primary); }
+    .number { text-align: right; font-variant-numeric: tabular-nums; }
+    .number .sort { justify-content: flex-end; }
+    .number .sort [aria-hidden] { margin-inline-start: 0; }
+    tbody td, tbody th { padding: 12px; vertical-align: middle; border-bottom: 1px solid var(--rule); overflow-wrap: anywhere; }
+    tbody th { color: var(--foreground); font-weight: 600; }
+    tbody tr:nth-child(even) > * { background: var(--wash); }
+    tbody tr:hover > * { background: var(--tint); }
+    tbody td.period-value { color: var(--primary); background: var(--tint); font-weight: 600; }
+    .missing { font-size: 12px; white-space: nowrap; }
+    .flag { display: inline-flex; align-items: center; gap: 6px; }
+    .flag::before { content: ''; flex: none; width: 7px; height: 7px; border: 1px solid var(--foreground); border-radius: 50%; }
+    .flag.online::before { background: var(--foreground); }
+    .level { display: inline-grid; width: 26px; min-height: 24px; place-items: center; border-radius: 4px; color: var(--background); font-weight: 800; }
+    .level-3 { background: #4a6abc; color: var(--foreground); }
+    .level-4 { background: #55ad83; }
+    .level-8 { background: #f2edf5; }
+    .empty { padding: 16px; border: 1px solid var(--rule); border-top: 0; }
+    .table-note { margin-top: 12px; font-size: 14px; }
+    .rail { display: grid; align-content: start; gap: 24px; }
+    .rail-section + .rail-section { border-top: 1px solid var(--rule); padding-top: 20px; }
+    .rail h2 { font-size: 20px; line-height: 1.25; }
+    .rail .eyebrow { margin-bottom: 8px; }
+    .rail form { display: grid; gap: 12px; margin-top: 16px; }
+    .field { display: grid; gap: 4px; font-size: 14px; color: var(--foreground); }
+    .field input, .field select { width: 100%; min-width: 0; min-height: 36px; padding: 7px 12px; border: 1px solid var(--border); border-radius: 6px; background: var(--background); }
+    .field select { color: var(--primary); font-weight: 600; }
+    .field input::placeholder { color: var(--text); }
+    .button { display: inline-flex; width: fit-content; min-height: 36px; align-items: center; justify-content: center; gap: 6px; padding: 4px 16px; border: 1px solid var(--primary); border-radius: 4px; background: transparent; color: var(--primary); font: 14px/20px var(--sans); text-decoration: none; }
+    .button:hover { color: var(--background); background: var(--primary); }
+    .open-filters { background: var(--primary); color: var(--background); }
+    .open-filters:hover { background: var(--accent); border-color: var(--accent); color: var(--background); }
+    .rail-link { margin-top: 12px; }
+    @media (max-width: 39.99rem) {
+      .field input, .field select { font-size: 16px; }
+    }
+    .panel { position: fixed; inset: 8px 0 8px auto; margin: 0; width: min(100% - 16px, 24rem); max-width: none; max-height: calc(100dvh - 16px); padding: 24px; overflow: auto; overscroll-behavior: contain; background: var(--background); color: var(--text); border: 1px solid var(--border); border-radius: 8px 0 0 8px; }
+    .panel::backdrop { background: rgb(14 9 41 / 82%); }
+    .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 24px; }
+    .panel-head h2 { font-size: 24px; line-height: 1.2; }
+    .panel .count { margin-top: 12px; }
+    .foot { margin-top: 32px; padding-block: 16px 24px; border-top: 1px solid var(--rule); font-size: 14px; }
+    @media (min-width: 48rem) {
+      .period { grid-template-columns: minmax(15rem, 2fr) minmax(0, 3fr); }
+      .period-date { padding: 24px 32px; }
+      .method { padding-inline: 28px; border-top: 0; border-inline-start: 1px solid var(--rule); }
+    }
+    @media (min-width: 64rem) {
+      .table-scroll { scroll-padding-inline-start: calc(13rem + 4px); }
+      .stub { position: sticky; inset-inline-start: 0; z-index: 1; background: var(--background); box-shadow: 1px 0 var(--rule); }
+      tbody tr:nth-child(even) > .stub { background: linear-gradient(var(--wash), var(--wash)), var(--background); }
+      tbody tr:hover > .stub { background: linear-gradient(var(--tint), var(--tint)), var(--background); }
+    }
+    @media (min-width: 96rem) {
+      .layout { grid-template-columns: minmax(0, 1fr) 17rem; }
+      #sidebar { border-inline-start: 1px solid var(--rule); padding-inline-start: 24px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="mast">
+    <div class="frame mast-inner">
+      <span class="brand">
+        <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M8 0C10.8 5.2 10.8 5.2 16 8C10.8 10.8 10.8 10.8 8 16C5.2 10.8 5.2 10.8 0 8C5.2 5.2 5.2 5.2 8 0Z"/></svg>
+        IluminAconciencia
+      </span>
+      <span class="mast-note">Red de monitoreo del cielo nocturno</span>
+    </div>
+  </header>
+  <div class="frame">
+    <nav class="breadcrumb" aria-label="Ruta de navegación">
+      <a href="/medicion">Medición</a><span aria-hidden="true">/</span><span aria-current="page">Tabla de datos</span>
+    </nav>
+    <div class="layout">
+      <main>
+        <header class="report-head">
+          <p class="eyebrow">Medición · Tabla de datos</p>
+          <h1>Informe del período</h1>
+          <p>Brillo del cielo nocturno en los puntos de la red.</p>
+        </header>
+        <div class="star-rule" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" focusable="false"><path d="M8 0C10.8 5.2 10.8 5.2 16 8C10.8 10.8 10.8 10.8 8 16C5.2 10.8 5.2 10.8 0 8C5.2 5.2 5.2 5.2 8 0Z"/></svg>
+        </div>
+        <section class="period" aria-labelledby="period-title">
+          <div class="period-date">
+            <p class="eyebrow">Período de referencia</p>
+            <h2 id="period-title"><time datetime="2026-10">Octubre 2026</time></h2>
+            <p class="period-range"><time datetime="2026-10-01">1</time>–<time datetime="2026-10-31">31 oct 2026</time></p>
+          </div>
+          <div class="method">
+            <p><strong>Fuente y método.</strong> Catálogo publicado de la red (API). «Magnitud media» reproduce el valor de resumen <code>median_magnitude</code> de octubre, en mag/arcsec². No se ha verificado su fórmula de cálculo.</p>
+            <p><strong>Actualización y últimas lecturas.</strong> Las horas corresponden al <time datetime="2026-11-30">30 nov 2026</time> en Chile continental. La última magnitud y las temperaturas informadas no son estadísticas del período.</p>
+          </div>
+        </section>
+        <section class="catalog" aria-labelledby="catalog-title">
+          <div class="table-tools">
+            <div>
+              <h2 id="catalog-title">Puntos de medición</h2>
+              <p class="count" id="result-count" role="status">7 de 7 puntos de la selección</p>
+            </div>
+            <button class="button open-filters" type="button" id="open-filters" aria-haspopup="dialog" aria-controls="filter-dialog" hidden>
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true" focusable="false"><path d="M2 4h12M4 8h8M6 12h4"/></svg>
+              Filtros
+            </button>
+          </div>
+          <p class="scroll-tip" id="scroll-tip">Desplaza la tabla en horizontal para ver todas las columnas, incluidas las lecturas y la ubicación técnica.</p>
+          <div class="table-scroll" tabindex="0" role="region" aria-labelledby="table-caption" aria-describedby="scroll-tip">
+            <table>
+              <caption id="table-caption"><span>Catálogo de la red · Selección de 7 de los 37 puntos publicados</span></caption>
+              <colgroup><col style="width: 13rem"><col style="width: 8.25rem"><col style="width: 6.5rem"><col style="width: 6.5rem"><col style="width: 8rem"></colgroup>
+              <colgroup><col style="width: 6.5rem"><col style="width: 9rem"></colgroup>
+              <colgroup><col style="width: 8rem"><col style="width: 11rem"><col style="width: 9rem"><col style="width: 8rem"><col style="width: 7.5rem"></colgroup>
+              <colgroup><col style="width: 7rem"><col style="width: 7rem"><col style="width: 11rem"></colgroup>
+              <thead>
+                <tr class="groups">
+                  <th scope="colgroup" colspan="5">Estación</th>
+                  <th scope="colgroup" colspan="2">Resumen</th>
+                  <th scope="colgroup" colspan="5">Operación / Últimas lecturas</th>
+                  <th scope="colgroup" colspan="3">Ubicación técnica</th>
+                </tr>
+                <tr class="columns">
+                  <th class="stub" scope="col" aria-sort="ascending"><button class="sort" type="button">Institución o punto <span aria-hidden="true">↑</span></button></th>
+                  <th scope="col"><button class="sort" type="button">Localidad <span aria-hidden="true">↕</span></button></th>
+                  <th scope="col"><button class="sort" type="button">Comuna <span aria-hidden="true">↕</span></button></th>
+                  <th scope="col"><button class="sort" type="button">Región <span aria-hidden="true">↕</span></button></th>
+                  <th scope="col"><button class="sort" type="button">Instrumento <span aria-hidden="true">↕</span></button></th>
+                  <th class="start number" scope="col"><button class="sort" type="button">Bortle <span aria-hidden="true">↕</span></button></th>
+                  <th class="number" scope="col"><button class="sort" type="button"><span>Magnitud media <small>mag/arcsec²</small></span><span aria-hidden="true">↕</span></button></th>
+                  <th class="start" scope="col"><button class="sort" type="button">Estado informado <span aria-hidden="true">↕</span></button></th>
+                  <th class="number" scope="col"><button class="sort" type="button"><span>Última actualización <small>30 nov 2026 · hora local</small></span><span aria-hidden="true">↕</span></button></th>
+                  <th class="number" scope="col"><button class="sort" type="button"><span>Última magnitud <small>mag/arcsec²</small></span><span aria-hidden="true">↕</span></button></th>
+                  <th class="number" scope="col"><button class="sort" type="button"><span>Temp. ambiente <small>°C</small></span><span aria-hidden="true">↕</span></button></th>
+                  <th class="number" scope="col"><button class="sort" type="button"><span>Temp. del cielo <small>°C</small></span><span aria-hidden="true">↕</span></button></th>
+                  <th class="start number" scope="col"><button class="sort" type="button"><span>Latitud <small>°</small></span><span aria-hidden="true">↕</span></button></th>
+                  <th class="number" scope="col"><button class="sort" type="button"><span>Longitud <small>°</small></span><span aria-hidden="true">↕</span></button></th>
+                  <th scope="col"><button class="sort" type="button">Financiamiento <span aria-hidden="true">↕</span></button></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th class="stub" scope="row">Astrocamping Viento Sur</th><td>Peral Ojo de Agua</td><td>Ovalle</td><td>Coquimbo</td><td>TESS-W</td>
+                  <td class="start number"><span class="level level-3">3</span></td><td class="number period-value">21,56</td>
+                  <td class="start"><span class="flag online">En línea</span></td><td class="number"><time datetime="2026-11-30T19:24">19:24</time></td><td class="number missing">Sin datos</td><td class="number">19,96</td><td class="number">16,06</td>
+                  <td class="start number">−30,569483</td><td class="number">−71,641165</td><td>FIC-R Región de Coquimbo 2022</td>
+                </tr>
+                <tr>
+                  <th class="stub" scope="row">Escuela Clemencia Villarroel</th><td>Cárcamo</td><td>Illapel</td><td>Coquimbo</td><td>TESS-W</td>
+                  <td class="start number"><span class="level level-4">4</span></td><td class="number period-value">20,88</td>
+                  <td class="start"><span class="flag online">En línea</span></td><td class="number"><time datetime="2026-11-30T19:24">19:24</time></td><td class="number missing">Sin datos</td><td class="number">22,74</td><td class="number">6,77</td>
+                  <td class="start number">−31,590408</td><td class="number">−71,066628</td><td>ESO Comité Mixto-Gobierno de Chile 2021</td>
+                </tr>
+                <tr>
+                  <th class="stub" scope="row">Escuela José Miguel Carrera</th><td>Huasco</td><td>Huasco</td><td>Atacama</td><td>TESS-W</td>
+                  <td class="start number"><span class="level level-8">8</span></td><td class="number period-value">17,18</td>
+                  <td class="start"><span class="flag online">En línea</span></td><td class="number"><time datetime="2026-11-30T19:24">19:24</time></td><td class="number missing">Sin datos</td><td class="number">21,56</td><td class="number">7,60</td>
+                  <td class="start number">−28,469842</td><td class="number">−71,218991</td><td>ESO Comité Mixto-Gobierno de Chile 2021</td>
+                </tr>
+                <tr>
+                  <th class="stub" scope="row">Estancia Yerba Buena</th><td>Yerba Buena</td><td>La Higuera</td><td>Coquimbo</td><td>TESS-W</td>
+                  <td class="start number"><span class="level level-3">3</span></td><td class="number period-value">21,48</td>
+                  <td class="start"><span class="flag online">En línea</span></td><td class="number"><time datetime="2026-11-30T19:24">19:24</time></td><td class="number missing">Sin datos</td><td class="number">21,79</td><td class="number">3,11</td>
+                  <td class="start number">−29,573511</td><td class="number">−71,300164</td><td>FIC-R Región de Coquimbo 2022</td>
+                </tr>
+                <tr>
+                  <th class="stub" scope="row">Estero Derecho</th><td>Estero Derecho</td><td>Paihuano</td><td>Coquimbo</td><td>TESS-4C</td>
+                  <td class="start number"><span class="level level-4">4</span></td><td class="number period-value">20,62</td>
+                  <td class="start"><span class="flag">Fuera de línea</span></td><td class="number missing">Sin datos</td><td class="number missing">Sin datos</td><td class="number missing">Sin datos</td><td class="number missing">Sin datos</td>
+                  <td class="start number">−30,384081</td><td class="number">−70,412849</td><td>FIC-R Región de Coquimbo 2022</td>
+                </tr>
+                <tr>
+                  <th class="stub" scope="row">Estación Retorno</th><td>Tilama</td><td>Los Vilos</td><td>Coquimbo</td><td>TESS-W</td>
+                  <td class="start number"><span class="level level-3">3</span></td><td class="number period-value">21,47</td>
+                  <td class="start"><span class="flag online">En línea</span></td><td class="number"><time datetime="2026-11-30T19:24">19:24</time></td><td class="number">7,61</td><td class="number">20,89</td><td class="number">2,30</td>
+                  <td class="start number">−32,083518</td><td class="number">−71,163766</td><td>FIC-R Región de Coquimbo 2022</td>
+                </tr>
+                <tr>
+                  <th class="stub" scope="row">Observatorio Solaris</th><td>Rivadavia</td><td>Paihuano</td><td>Coquimbo</td><td>TESS-W</td>
+                  <td class="start number"><span class="level level-4">4</span></td><td class="number period-value">20,96</td>
+                  <td class="start"><span class="flag online">En línea</span></td><td class="number"><time datetime="2026-11-30T19:24">19:24</time></td><td class="number">8,33</td><td class="number">0</td><td class="number">0</td>
+                  <td class="start number">−29,985083</td><td class="number">−70,546736</td><td>FIC-R Región de Coquimbo 2022</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="empty" id="no-results" hidden>Cambia los criterios o usa «Limpiar filtros» para volver a ver la selección.</p>
+          <p class="table-note">«Sin datos» indica un valor no disponible. Un cero corresponde a un valor registrado.</p>
+        </section>
+      </main>
+      <aside id="sidebar" aria-label="Panel lateral de medición">
+        <div class="rail" id="sidebar-content">
+          <section class="rail-section" aria-labelledby="filters-title">
+            <p class="eyebrow">Consulta del catálogo</p>
+            <h2 id="filters-title">Filtros</h2>
+            <form id="filters" autocomplete="off">
+              <label class="field">Buscar estación <input type="search" name="query" placeholder="Punto, localidad o comuna"></label>
+              <label class="field">Región <select name="region"><option value="">Todas las regiones</option><option>Atacama</option><option>Coquimbo</option></select></label>
+              <label class="field">Instrumento <select name="instrument"><option value="">Todos los instrumentos</option><option>TESS-4C</option><option>TESS-W</option></select></label>
+              <label class="field">Estado informado <select name="operation"><option value="">Todos los estados</option><option>En línea</option><option>Fuera de línea</option></select></label>
+              <label class="field">Escala Bortle <select name="bortle"><option value="">Todos los niveles</option><option>3</option><option>4</option><option>8</option></select></label>
+              <button class="button" type="reset">Limpiar filtros</button>
+            </form>
+            <p class="count" id="dialog-count" role="status" hidden>7 de 7 puntos de la selección</p>
+          </section>
+          <section class="rail-section">
+            <h2>Últimas noticias</h2>
+            <a class="button rail-link" href="/noticias">Ver todas las noticias <span aria-hidden="true">→</span></a>
+          </section>
+          <section class="rail-section">
+            <h2>Últimos artículos</h2>
+            <a class="button rail-link" href="/articulos">Ver todos los artículos <span aria-hidden="true">→</span></a>
+          </section>
+        </div>
+      </aside>
+    </div>
+    <footer class="foot">IluminAconciencia · Red de monitoreo del cielo nocturno</footer>
+  </div>
+  <dialog class="panel" id="filter-dialog" aria-labelledby="dialog-title">
+    <div class="panel-head">
+      <h2 id="dialog-title">Panel lateral de medición</h2>
+      <button class="button" id="close-filters" type="button">Cerrar</button>
+    </div>
+  </dialog>
+  <script>
+    const form = document.querySelector('#filters');
+    const body = document.querySelector('tbody');
+    const cell = (row, i) => row.cells[i].textContent.trim();
+    const normalize = (value) => value.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLocaleLowerCase('es');
+    const rows = Array.from(body.rows);
+    const fields = [['region', 3], ['instrument', 4], ['bortle', 5], ['operation', 7]];
+    const count = document.querySelector('#result-count');
+    const dialogCount = document.querySelector('#dialog-count');
+    const empty = document.querySelector('#no-results');
+
+    function filter() {
+      const values = new FormData(form);
+      const terms = normalize(values.get('query').trim()).split(/\s+/);
+      let visible = 0;
+      for (const row of rows) {
+        const place = normalize([cell(row, 0), cell(row, 1), cell(row, 2)].join(' '));
+        row.hidden = !terms.every((term) => place.includes(term)) || !fields.every(([name, column]) => {
+          const selection = values.get(name);
+          return !selection || selection === cell(row, column);
+        });
+        if (!row.hidden) visible++;
+      }
+      const result = `${visible} de ${rows.length} puntos de la selección${visible ? '' : ' · Sin coincidencias'}`;
+      if (count.textContent !== result) {
+        count.textContent = result;
+        dialogCount.textContent = result;
+      }
+      empty.hidden = visible !== 0;
+    }
+
+    form.addEventListener('input', filter);
+    form.addEventListener('reset', () => requestAnimationFrame(filter));
+    form.addEventListener('submit', (event) => event.preventDefault());
+
+    const headers = Array.from(document.querySelectorAll('.columns th'));
+    const numeric = new Set([5, 6, 9, 10, 11, 12, 13]);
+    const number = (value) => Number(value.replace('−', '-').replace(',', '.'));
+    const collator = new Intl.Collator('es', { sensitivity: 'base', numeric: true });
+    headers.forEach((header, index) => {
+      header.querySelector('button').addEventListener('click', () => {
+        const direction = header.getAttribute('aria-sort') === 'ascending' ? -1 : 1;
+        for (const other of headers) {
+          other.removeAttribute('aria-sort');
+          other.querySelector('[aria-hidden]').textContent = '↕';
+        }
+        header.setAttribute('aria-sort', direction === 1 ? 'ascending' : 'descending');
+        header.querySelector('[aria-hidden]').textContent = direction === 1 ? '↑' : '↓';
+        const ordered = [...rows].sort((a, b) => {
+          const first = cell(a, index);
+          const second = cell(b, index);
+          if (first === 'Sin datos') return second === 'Sin datos' ? 0 : 1;
+          if (second === 'Sin datos') return -1;
+          const order = numeric.has(index) ? number(first) - number(second) : collator.compare(first, second);
+          return direction * order;
+        });
+        body.append(...ordered);
+      });
+    });
+
+    const wide = matchMedia('(min-width: 96rem)');
+    const sidebar = document.querySelector('#sidebar');
+    const content = document.querySelector('#sidebar-content');
+    const dialog = document.querySelector('#filter-dialog');
+    const open = document.querySelector('#open-filters');
+    const search = form.elements.namedItem('query');
+
+    function placeSidebar() {
+      const movingFocus = content.contains(document.activeElement) || dialog.open;
+      if (wide.matches) {
+        if (dialog.open) dialog.close();
+        sidebar.append(content);
+        sidebar.hidden = false;
+        dialogCount.hidden = true;
+        open.hidden = true;
+        if (movingFocus) search.focus({ preventScroll: true });
+      } else {
+        open.hidden = false;
+        dialog.append(content);
+        sidebar.hidden = true;
+        dialogCount.hidden = false;
+        if (movingFocus) open.focus({ preventScroll: true });
+      }
+    }
+
+    if (typeof dialog.showModal === 'function') {
+      open.addEventListener('click', () => {
+        dialog.showModal();
+        search.focus();
+      });
+      document.querySelector('#close-filters').addEventListener('click', () => dialog.close());
+      dialog.addEventListener('close', () => {
+        if (!wide.matches && !dialog.open) open.focus({ preventScroll: true });
+      });
+      wide.addEventListener('change', placeSidebar);
+      placeSidebar();
+    }
+    filter();
+  </script>
+</body>
+</html>

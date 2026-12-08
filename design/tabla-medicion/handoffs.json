@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "chosen": "04-orden-de-estaciones.html",
+  "handoffs": {
+    "03-comparador-estaciones.html": {
+      "status": "implemented",
+      "queued": false,
+      "sentAt": "2026-11-30T22:50:53.586Z",
+      "startedAt": "2026-11-30T22:50:57.080Z",
+      "implementedAt": "2026-11-30T23:20:51.584Z",
+      "note": "Adaptado al layout y los controles del sitio. Filtros del mapa al inicio del sidebar, 15 columnas, una barra fija con franja inferior, TextLink, Bortle centralizado y estado. Verificado en escritorio y móvil."
+    },
+    "04-orden-de-estaciones.html": {
+      "status": "implemented",
+      "queued": false,
+      "sentAt": "2026-12-01T21:12:29.685Z",
+      "startedAt": "2026-12-01T21:12:33.926Z",
+      "implementedAt": "2026-12-01T21:17:01.335Z",
+      "note": "Implementada y comprobada en Chromium a 1440 y 390 px; CSV descargado y PDF A4 generado. Se conservan todos los registros y la barra horizontal.",
+      "previewUrl": "http://127.0.0.1:3000/medicion/tabla-de-datos"
+    }
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "title": "Tabla de medición · consulta técnica",
+  "brief": "Rediseño previo a la implementación para consultar y comparar estaciones TESS con criterios científicos, usando el sistema de IluminAconciencia. Los filtros ocupan el primer bloque de la barra lateral, antes de noticias y artículos; en móvil se accede al mismo panel. Todas las columnas, incluidas las técnicas, permanecen en la tabla y se recorren con una barra de desplazamiento horizontal nativa, sin flechas ni interruptores. Las láminas usan una muestra del catálogo real y separan el período de la magnitud media, la última actualización y las últimas lecturas.",
+  "artboards": [
+    {
+      "file": "01-registro-tecnico.html",
+      "title": "Registro técnico",
+      "tradeoff": "Equilibra la jerarquía editorial del sitio con una tabla agrupada para consulta habitual.",
+      "width": 1680,
+      "height": 1080
+    },
+    {
+      "file": "02-informe-del-periodo.html",
+      "title": "Informe del período",
+      "tradeoff": "Da prioridad al período y a la procedencia de los datos; la cuadrícula queda un poco más abajo.",
+      "width": 1680,
+      "height": 1080
+    },
+    {
+      "file": "03-comparador-estaciones.html",
+      "title": "Comparador de estaciones",
+      "tradeoff": "Muestra antes las métricas del cielo y permite escanear más filas, con menos contexto editorial inicial.",
+      "width": 1680,
+      "height": 1080
+    },
+    {
+      "file": "04-orden-de-estaciones.html",
+      "title": "Orden de estaciones",
+      "tradeoff": "Prioriza estación, calidad del cielo, operación y temperaturas. El período de magnitud media ocupa una columna propia. Los filtros y la exportación a CSV o PDF se sitúan sobre la tabla; los datos técnicos quedan a la derecha. La lámina usa una captura de los datos publicados y presenta todas sus filas en vertical, sin paginación.",
+      "width": 1440,
+      "height": 960
+    }
+  ]
+}

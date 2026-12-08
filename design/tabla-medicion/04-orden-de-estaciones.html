@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tabla de datos · Orden de estaciones</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0e0929;
+      --fg: #fcf8ff;
+      --primary: #f4bd63;
+      --text: rgb(252 248 255 / 80%);
+      --border: rgb(244 189 99 / 50%);
+      --focus: #ff5a3d;
+      --canvas: color-mix(in srgb, var(--bg) 65%, black);
+      --soft-primary: color-mix(in srgb, var(--primary) 80%, transparent);
+      --rule: color-mix(in srgb, var(--fg) 12%, transparent);
+      --control-border: color-mix(in srgb, var(--fg) 36%, transparent);
+      --surface: color-mix(in srgb, var(--fg) 3%, var(--canvas));
+      --band: color-mix(in srgb, var(--fg) 6%, var(--canvas));
+      --group: color-mix(in srgb, var(--fg) 9%, var(--canvas));
+      --online: oklch(76.5% 0.177 163.223);
+      --offline: oklch(55.1% 0.027 264.364);
+      --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+      --serif: Georgia, Cambria, 'Times New Roman', Times, serif;
+      font: 100%/1.45 var(--sans);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; background: var(--canvas); color: var(--fg); }
+    h1, h2, p, dl, dd { margin: 0; }
+    main { width: min(calc(100% - 3rem), 72rem); margin-inline: auto; padding-block: 2rem 3rem; }
+    .intro { text-align: center; padding-block: .5rem 1.5rem; }
+    .eyebrow { color: var(--soft-primary); font-size: .75rem; letter-spacing: .2em; text-transform: uppercase; }
+    .title { display: flex; align-items: center; gap: 1rem; margin-block: .25rem; }
+    .title::before, .title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+    h1 { font: 700 clamp(2rem, 5vw, 3rem)/1.1 var(--serif); }
+    .intro > p:last-child { color: var(--text); font-size: .9375rem; }
+    .summary { display: grid; grid-template-columns: 2fr 3fr 3fr; gap: .75rem 1.5rem; padding-block: .75rem 1rem; border-bottom: 1px solid var(--rule); }
+    .summary dt { color: var(--text); font-size: .8125rem; }
+    .summary dd { margin-top: .125rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+    .filters { margin-block: 1rem; }
+    .toolbar { display: grid; grid-template-columns: minmax(13rem, 2fr) repeat(5, minmax(0, 1fr)); gap: .5rem; }
+    .field { display: grid; gap: .25rem; min-width: 0; color: var(--text); font-size: .8125rem; }
+    button, input, select { color: inherit; font: inherit; }
+    .field :is(input, select), .control {
+      min-width: 0; min-height: 2.75rem; border: 1px solid var(--control-border); border-radius: .375rem;
+      background: var(--surface); color: var(--fg); font-size: .875rem; padding: .5rem .75rem;
+    }
+    .field input::placeholder { color: var(--text); }
+    .field option { background: var(--canvas); color: var(--fg); }
+    button:not(:disabled), summary { cursor: pointer; }
+    :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+    .export { position: relative; align-self: end; }
+    .export summary { display: flex; align-items: center; justify-content: space-between; gap: .5rem; color: var(--soft-primary); list-style: none; }
+    .export summary::-webkit-details-marker { display: none; }
+    .export summary:hover, .export[open] summary { background: var(--band); border-color: var(--soft-primary); }
+    .export-options { position: absolute; z-index: 3; inset-inline-end: 0; top: calc(100% + .375rem); min-width: 12rem; padding: .25rem; border: 1px solid var(--control-border); border-radius: .5rem; background: var(--group); }
+    .export-options button { display: block; width: 100%; min-height: 2.75rem; padding: .375rem .5rem; background: transparent; border: 0; border-radius: .25rem; text-align: start; font-size: .875rem; }
+    .export-options button:not(:disabled):hover { background: var(--band); text-decoration: underline; }
+    .export-options button:disabled { opacity: .5; }
+    .export-options small { display: block; color: var(--text); font-size: .75rem; }
+    .clear { margin-top: .25rem; min-height: 2rem; padding: .125rem .375rem; border: 0; background: transparent; color: var(--soft-primary); font-size: .8125rem; text-decoration: underline; }
+    .table-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .25rem 1rem; margin-bottom: .5rem; }
+    h2 { font-size: 1rem; font-weight: 650; }
+    #results { color: var(--text); font-size: .8125rem; font-variant-numeric: tabular-nums; }
+    .comparison { isolation: isolate; }
+    .viewport { overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: none; border: 1px solid var(--rule); border-radius: .375rem; }
+    .viewport::-webkit-scrollbar { display: none; }
+    table { --station-width: 17.5rem; width: calc(118.25rem + var(--station-width)); table-layout: fixed; border-spacing: 0; text-align: left; font-size: .875rem; }
+    .station-col { width: var(--station-width); }
+    .groups th { padding: .45rem .75rem; background: var(--group); color: var(--soft-primary); font-size: .6875rem; font-weight: 650; letter-spacing: .065em; text-transform: uppercase; }
+    .groups th + th, .edge { border-inline-start: 1px solid var(--rule); }
+    .labels th { padding: 0; background: var(--band); font-weight: 650; vertical-align: top; }
+    .labels button { width: 100%; min-height: 2.75rem; padding: .5rem .75rem; display: flex; justify-content: space-between; gap: .25rem; border: 0; background: transparent; text-align: start; }
+    .labels button:hover, [aria-sort] .sort { color: var(--primary); }
+    .labels button:focus-visible { outline-offset: -2px; }
+    .labels small { display: block; font-weight: 400; }
+    .sort { flex: none; color: var(--text); }
+    th, td { overflow-wrap: anywhere; }
+    tbody tr { --row: var(--surface); }
+    tbody tr:nth-child(even) { --row: var(--canvas); }
+    tbody tr:hover, tbody tr:focus-within { --row: var(--band); }
+    tbody th, tbody td { padding: .5rem .75rem; border-block-start: 1px solid var(--rule); background: var(--row); }
+    .stub { position: sticky; inset-inline-start: 0; z-index: 1; box-shadow: 1px 0 var(--rule); }
+    .station-name { display: block; font-weight: 650; }
+    .location, .period, .labels small { color: var(--text); font-size: .75rem; }
+    .location { display: block; font-weight: 400; }
+    .period { font-variant-numeric: tabular-nums; }
+    .number { text-align: right; font-variant-numeric: tabular-nums; }
+    .labels .number button { flex-direction: row-reverse; text-align: end; }
+    .magnitude { color: var(--soft-primary); font-weight: 700; }
+    .missing { color: var(--text); font-weight: 400; }
+    .dot { display: inline-block; width: .5rem; height: .5rem; margin-inline-end: .375rem; border-radius: 50%; background: var(--dot, var(--fg)); vertical-align: .05em; }
+    .dot.online { --dot: var(--online); }
+    .dot.offline { --dot: var(--offline); }
+    .bortle-1 { --dot: #17112f; outline: 1px solid var(--text); }
+    .bortle-2 { --dot: #66677d; }
+    .bortle-3 { --dot: #4a6abc; }
+    .bortle-4 { --dot: #55ad83; }
+    .bortle-5 { --dot: #dfc85c; }
+    .bortle-6 { --dot: #e99a4f; }
+    .bortle-7 { --dot: #d95c62; }
+    .bortle-8, .bortle-9 { --dot: #f2edf5; }
+    .rail-space { position: sticky; z-index: 2; bottom: 0; margin-top: -1px; padding-bottom: calc(1rem + env(safe-area-inset-bottom)); }
+    .rail { overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; border: 1px solid var(--border); border-radius: 0 0 .375rem .375rem; background: var(--canvas); }
+    .rail > div { height: 4px; }
+    @media (forced-colors: none) {
+      .rail::-webkit-scrollbar { height: 12px; }
+      .rail::-webkit-scrollbar-track { background: var(--canvas); }
+      .rail::-webkit-scrollbar-thumb { border: 2px solid var(--canvas); border-radius: .375rem; background: var(--primary); }
+      @supports not selector(::-webkit-scrollbar) { .rail { scrollbar-color: var(--primary) var(--canvas); } }
+    }
+    .empty span { position: sticky; inset-inline-start: .75rem; display: inline-block; max-width: calc(100vw - 5rem); }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+    @media (max-width: 48rem) {
+      main { width: calc(100% - 2rem); }
+      .toolbar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .toolbar .field:first-child { grid-column: 1 / -1; }
+      .export { grid-column: 1 / -1; justify-self: end; min-width: min(100%, 9rem); }
+      .summary { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      table { --station-width: 13rem; }
+    }
+    @media (max-width: 32rem) {
+      .title { gap: .5rem; }
+      .summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .summary > :last-child { grid-column: 1 / -1; }
+      table { --station-width: 9.5rem; }
+    }
+    @media print {
+      @page { size: A4 landscape; margin: 12mm; }
+      :root { color-scheme: light; }
+      body, .viewport table :is(th, td) { background: white; color: black; }
+      main { width: 100%; padding: 0; }
+      .intro, .summary { padding-block: .375rem; }
+      .intro { text-align: start; }
+      h1 { font-size: 18pt; }
+      .title::before, .title::after, .eyebrow, .filters, .rail-space, .sort, .dot { display: none !important; }
+      .summary, .table-heading { margin-bottom: .5rem; }
+      .summary dt, .intro > p:last-child, #results, table :is(small, .location, .period, .magnitude, .missing) { color: black; }
+      .viewport { overflow: visible; border: 0; }
+      .stub { position: static; box-shadow: none; }
+      table { width: 100%; font-size: 8pt; }
+      col { width: auto !important; }
+      col.station-col { width: 14% !important; }
+      thead { display: table-header-group; }
+      tr { break-inside: avoid; }
+      .groups th, .labels button, tbody :is(th, td) { padding: .2rem; min-height: 0; }
+      table :is(small, .location, .period), .groups th { font-size: 7pt; }
+      .groups th, .labels th { border-bottom: 1px solid black; }
+      tbody :is(td, th) { border-block-start: 1px solid color-mix(in srgb, currentColor 20%, transparent); }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="intro">
+      <p class="eyebrow">Medición</p>
+      <div class="title"><h1>Tabla de datos</h1></div>
+      <p>Red de monitoreo de calidad del cielo nocturno</p>
+    </header>
+    <dl class="summary" aria-label="Resumen de las estaciones publicadas">
+      <div><dt>Estaciones publicadas</dt><dd id="total">—</dd></div>
+      <div><dt>Período de magnitud media</dt><dd id="reference-period">—</dd></div>
+      <div><dt>Última actualización informada</dt><dd id="latest-update">—</dd></div>
+    </dl>
+    <form id="filters" class="filters" role="search" aria-label="Filtrar estaciones">
+      <div class="toolbar">
+        <label class="field">Institución, localidad o comuna<input name="query" type="search" placeholder="Buscar estación o localidad"></label>
+        <label class="field">Región<select name="region"><option value="">Todas</option></select></label>
+        <label class="field">Estado<select name="state"><option value="">Todos</option></select></label>
+        <label class="field">Bortle<select name="bortle"><option value="">Todos</option></select></label>
+        <label class="field">Fotómetro<select name="instrument"><option value="">Todos</option></select></label>
+        <details class="export" id="export">
+          <summary class="control" id="export-trigger">Exportar <span aria-hidden="true">▾</span></summary>
+          <div class="export-options">
+            <button id="export-csv" type="button">CSV<small>Hoja de cálculo</small></button>
+            <button id="export-pdf" type="button">PDF<small>Guardar desde el navegador</small></button>
+          </div>
+        </details>
+      </div>
+      <button class="clear" id="clear-filters" type="reset" hidden>Limpiar filtros</button>
+    </form>
+    <section aria-labelledby="stations-title">
+      <div class="table-heading">
+        <h2 id="stations-title">Estaciones publicadas</h2>
+        <p id="results" role="status" aria-atomic="true"></p>
+      </div>
+      <div class="comparison">
+        <div class="viewport" id="stations-scroll" role="region" tabindex="0" aria-labelledby="stations-title">
+          <table>
+            <caption class="sr-only">Comparación de estaciones de la red de medición. Selecciona un encabezado para ordenar.</caption>
+            <colgroup><col class="station-col"></colgroup>
+            <colgroup><col style="width:8.75rem"><col style="width:5.25rem"><col style="width:10.5rem"></colgroup>
+            <colgroup><col style="width:8.25rem"><col style="width:7.5rem"></colgroup>
+            <colgroup><col style="width:7rem"><col style="width:7rem"><col style="width:9rem"><col style="width:10rem"></colgroup>
+            <colgroup><col style="width:8.5rem"><col style="width:8.5rem"><col style="width:7.5rem"><col style="width:7.5rem"><col style="width:13rem"></colgroup>
+            <thead>
+              <tr class="groups">
+                <th class="stub" scope="colgroup">Estación</th>
+                <th scope="colgroup" colspan="3">Calidad del cielo</th>
+                <th scope="colgroup" colspan="2">Operación</th>
+                <th scope="colgroup" colspan="4">Últimas lecturas</th>
+                <th scope="colgroup" colspan="5">Ubicación y procedencia</th>
+              </tr>
+              <tr class="labels">
+                <th class="stub" scope="col" aria-sort="ascending"><button data-key="name" type="button">Institución o punto<span class="sort" aria-hidden="true">↑</span></button></th>
+                <th class="edge number" scope="col"><button data-key="magnitude" type="button"><span>Mag. media<small>mag/arcsec²</small></span><span class="sort" aria-hidden="true">↕</span></button></th>
+                <th class="number" scope="col"><button data-key="bortle" type="button">Bortle<span class="sort" aria-hidden="true">↕</span></button></th>
+                <th scope="col"><button data-key="period" type="button"><span>Período<small>magnitud media</small></span><span class="sort" aria-hidden="true">↕</span></button></th>
+                <th class="edge" scope="col"><button data-key="state" type="button">Estado<span class="sort" aria-hidden="true">↕</span></button></th>
+                <th scope="col"><button data-key="instrument" type="button">Instrumento<span class="sort" aria-hidden="true">↕</span></button></th>
+                <th class="edge number" scope="col"><button data-key="ambient" type="button"><span>T. ambiente<small>°C</small></span><span class="sort" aria-hidden="true">↕</span></button></th>
+                <th class="number" scope="col"><button data-key="sky" type="button"><span>T. cielo<small>°C</small></span><span class="sort" aria-hidden="true">↕</span></button></th>
+                <th class="number" scope="col"><button data-key="lastMagnitude" type="button"><span>Últ. mag.<small>mag/arcsec²</small></span><span class="sort" aria-hidden="true">↕</span></button></th>
+                <th scope="col"><button data-key="update" type="button">Últ. actualización<span class="sort" aria-hidden="true">↕</span></button></th>
+                <th class="edge" scope="col"><button data-key="commune" type="button">Comuna<span class="sort" aria-hidden="true">↕</span></button></th>
+                <th scope="col"><button data-key="region" type="button">Región<span class="sort" aria-hidden="true">↕</span></button></th>
+                <th class="number" scope="col"><button data-key="latitude" type="button"><span>Latitud<small>°</small></span><span class="sort" aria-hidden="true">↕</span></button></th>
+                <th class="number" scope="col"><button data-key="longitude" type="button"><span>Longitud<small>°</small></span><span class="sort" aria-hidden="true">↕</span></button></th>
+                <th scope="col"><button data-key="funding" type="button">Financiamiento<span class="sort" aria-hidden="true">↕</span></button></th>
+              </tr>
+            </thead>
+            <tbody id="stations"></tbody>
+          </table>
+        </div>
+        <div class="rail-space" id="rail-space" hidden>
+          <div class="rail" id="rail" tabindex="0" role="region" aria-label="Desplazamiento horizontal de la tabla" aria-controls="stations-scroll"><div aria-hidden="true"></div></div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script type="application/json" id="station-data">
+[{"name":"Astrocamping Viento Sur","location":"Peral Ojo de Agua","magnitude":"21,49","period":"31-10-2026 – 30-11-2026","bortle":"3","state":"En línea","instrument":"TESS-W","ambient":"27,06","sky":"17,77","lastMagnitude":null,"update":"01-12-2026, 16:49","updateDate":"2026-12-01T19:49:57.699Z","commune":"Ovalle","region":"Coquimbo","latitude":"-30,569483","longitude":"-71,641165","funding":"FIC-R Región de Coquimbo 2022"},
+{"name":"Astronomía Canela","location":"Canela Alta","magnitude":"18,99","period":"31-10-2026 – 30-11-2026","bortle":"6","state":"En línea","instrument":"TESS-W","ambient":"19,34","sky":"15,36","lastMagnitude":null,"update":"01-12-2026, 16:49","updateDate":"2026-12-01T19:49:48.539Z","commune":"Canela","region":"Coquimbo","latitude":"-31,385908","longitude":"-71,381058","funding":"FIC-R Región de Coquimbo 2022"},
+{"name":"Cañas de Michio","location":"Cañas de Michio","magnitude":"21,17","period":"31-10-2026 – 30-11-2026","bortle":"4","state":"En línea","instrument":"TESS-W","ambient":"32,46","sky":"7,53","lastMagnitude":"7,71","update":"01-12-2026, 16:49","updateDate":"2026-12-01T19:49:24.510Z","commune":"Illapel","region":"Coquimbo","latitude":"-31,639744","longitude":"-71,114081","funding":"FIC-R Región de Coquimbo 2022"},
+{"name":"Colegio Ambrosio O'Higgins","location":"Vallenar","magnitude":"0,00","period":"01-10-2026 – 31-10-2026","bortle":"8","state":"Fuera de línea","instrument":"TESS-W","ambient":null,"sky":null,"lastMagnitude":null,"update":"21-05-2026, 00:38","updateDate":"2026-05-21T04:38:06.000Z","commune":"Vallenar","region":"Atacama","latitude":"-28,586288","longitude":"-70,749378","funding":"ESO Comité Mixto-Gobierno de Chile 2021"},
+{"name":"Colegio Pedro Pablo Muñoz","location":"La Higuera","magnitude":"19,79","period":"31-10-2026 – 30-11-2026","bortle":"5","state":"Fuera de línea","instrument":"TESS-W","ambient":null,"sky":null,"lastMagnitude":null,"update":"01-12-2026, 16:39","updateDate":"2026-12-01T19:39:50.011Z","commune":"La Higuera","region":"Coquimbo","latitude":"-29,510798","longitude":"-71,203133","funding":"ESO Comité Mixto-Gobierno de Chile 2021"},
+{"name":"Colegio Pichasca","location":"Pichasca","magnitude":"8,93","period":"01-10-2026 – 31-10-2026","bortle":"8","state":"Fuera de línea","instrument":"TESS-W","ambient":null,"sky":null,"lastMagnitude":null,"update":"23-07-2026, 07:35","updateDate":"2026-07-23T11:35:31.000Z","commune":"Río Hurtado","region":null,"latitude":"-30,394167","longitude":"-70,871024","funding":"ESO Comité Mixto-Gobierno de Chile 2021"},
+{"name":"Colegio Seminario Conciliar","location":"La Serena","magnitude":"17,94","period":"31-10-2026 – 30-11-2026","bortle":"8","state":"En línea","instrument":"TESS-W","ambient":"30,22","sky":"16,82","lastMagnitude":null,"update":"01-12-2026, 16:49","updateDate":"2026-12-01T19:49:32.857Z","commune":"La Serena","region":"Coquimbo","latitude":"-29,905293","longitude":"-71,242337","funding":"ESO Comité Mixto-Gobierno de Chile 2021"},
+{"name":"Escuela Cardenal José María Caro","location":"Coquimbo","magnitude":"17,41","period":"31-10-2026 – 30-11-2026","bortle":"8","state":"En línea","instrument":"TESS-W","ambient":"38,18","sky":"20,39","lastMagnitude":null,"update":"01-12-2026, 16:49","updateDate":"2026-12-01T19:49:44.696Z","commune":"Coquimbo","region":"Coquimbo","latitude":"-29,967303","longitude":"-71,339108","funding":"ESO Comité Mixto-Gobierno de Chile 2021"},
+{"name":"Escuela Clemencia Villarroel","location":"Cárcamo","magnitude":"20,56","period":"31-10-2026 – 30-11-2026","bortle":"4","state":"En línea","instrument":"TESS-W","ambient":"26,07","sky":"11,68","lastMagnitude":null,"update":"01-12-2026, 16:49","updateDate":"2026-12-01T19:49:11.302Z","commune":"Illapel","region":"Coquimbo","latitude":"-31,590408","longitude":"-71,066628","funding":"ESO Comité Mixto-Gobierno de Chile 2021"},
+{"name":"Escuela José Miguel Carrera","location":"Huasco","magnitude":"17,05","period":"31-10-2026 – 30-11-2026","bortle":"8","state":"En línea","instrument":"TESS-W","ambient":"41,95","sky":"19,97","lastMagnitude":null,"update":"01-12-2026, 16:49","updateDate":"2026-12-01T19:49:33.184Z","commune":"Huasco","region":"Atacama","latitude":"-28,469842","longitude":"-71,218991","funding":"ESO Comité Mixto-Gobierno de Chile 2021"},
+{"name":"Escuela Los Maitenes","location":"Maitenes de Serón","magnitude":"21,39","period":"31-10-2026 – 30-11-2026","bortle":"3","state":"En línea","instrument":"TESS-W","ambient":"33,34","sky":"-6,66","lastMagnitude":null,"update":"01-12-2026, 16:49","updateDate":"2026-12-01T19:49:06.881Z","commune":"Río Hurtado","region":"Coquimbo","latitude":"-30,357937","longitude":"-70,699842","funding":"ESO Comité Mixto-Gobierno de Chile 2021"},
+{"name":"Escuela San Lorenzo","location":"Andacollo","magnitude":"18,01","period":"31-10-2026 – 30-11-2026","bortle":"7","state":"Fuera de línea","instrument":"TESS-W","ambient":null,"sky":null,"lastMagnitude":null,"update":"12-11-2026, 22:08","updateDate":"2026-11-13T01:08:48.573Z","commune":"Andacollo","region":"Coquimbo","latitude":"-30,246181","longitude":"-71,081201","funding":"ESO Comité Mixto-Gobierno de Chile 2021"},
+{"name":"Escuela Violeta Parra","location":"Los Rulos","magnitude":"21,45","period":"31-10-2026 – 30-11-2026","bortle":"3","state":"En línea","instrument":"TESS-W","ambient":"26,89","sky":"5,4","lastMagnitude":null,"update":"01-12-2026, 16:49","updateDate":"2026-12-01T19:49:16.735Z","commune":"Canela","region":"Coquimbo","latitude":"-31,233601","longitude":"-71,232111","funding":"ESO Comité Mixto-Gobierno de Chile 2021"},
+{"name":"Estación Retorno","location":"Tilama","magnitude":"21,30","period":"31-10-2026 – 30-11-2026","bortle":"4","state":"En línea","instrument":"TESS-W","ambient":"32,1","sky":"8,6","lastMagnitude":"7,62","update":"01-12-2026, 16:49","updateDate":"2026-12-01T19:49:02.206Z","commune":"Los Vilos","region":"Coquimbo","latitude":"-32,083518","longitude":"-71,163766","funding":"FIC-R Región de Coquimbo 2022"},
+{"name":"Estancia Yerba Buena","location":"Yerba Buena","magnitude":"21,42","period":"31-10-2026 – 30-11-2026","bortle":"3","state":"En línea","instrument":"TESS-W","ambient":"26,15","sky":"18,17","lastMagnitude":null,"update":"01-12-2026, 16:49","updateDate":"2026-12-01T19:49:19.460Z","commune":"La Higuera","region":"Coquimbo","latitude":"-29,573511","longitude":"-71,300164","funding":"FIC-R Región de Coquimbo 2022"},
+{"name":"Estero Derecho","location":"Estero Derecho","magnitude":"20,62","period":"01-10-2026 – 31-10-2026","bortle":"4","state":"Fuera de línea","instrument":"TESS-4C","ambient":null,"sky":null,"lastMagnitude":null,"update":null,"updateDate":null,"commune":"Paihuano","region":"Coquimbo","latitude":"-30,384081","longitude":"-70,412849","funding":"FIC-R Región de Coquimbo 2022"},
+{"name":"Hotel del Valle Quilimarí","location":"Quilimarí","magnitude":"19,38","period":"31-10-2026 – 30-11-2026","bortle":"5","state":"Fuera de línea","instrument":"TESS-W","ambient":null,"sky":null,"lastMagnitude":null,"update":"17-11-2026, 12:49","updateDate":"2026-11-17T15:49:34.274Z","commune":"Los Vilos","region":"Coquimbo","latitude":"-32,113876","longitude":"-71,504797","funding":"FIC-R Región de Coquimbo 2022"},
+{"name":"Humedal Río Maipo","location":"Río Maípo","magnitude":"18,56","period":"31-10-2026 – 30-11-2026","bortle":"6","state":"En línea","instrument":"TESS-W","ambient":"24,72","sky":"11,72","lastMagnitude":null,"update":"01-12-2026, 16:49","updateDate":"2026-12-01T19:49:52.703Z","commune":"San Antonio","region":"Valparaíso","latitude":"-33,624001","longitude":"-71,626995","funding":"FIC-R Región de Coquimbo 2022"},
+{"name":"Liceo Bicentenario Mercedes Fritis Mackenney","location":"Copiapó","magnitude":"12,70","period":"01-10-2026 – 31-10-2026","bortle":"8","state":"Fuera de línea","instrument":"TESS-W","ambient":null,"sky":null,"lastMagnitude":null,"update":"05-08-2026, 04:39","updateDate":"2026-08-05T08:39:09.000Z","commune":"Copiapó","region":"Atacama","latitude":"-27,369967","longitude":"-70,32535","funding":"ESO Comité Mixto-Gobierno de Chile 2021"},
+{"name":"Observatorio Chakana","location":"Pisco Elqui","magnitude":"7,49","period":"01-10-2026 – 31-10-2026","bortle":"8","state":"En línea","instrument":"TESS-4C","ambient":"11,62","sky":"-15,79","lastMagnitude":"7,50","update":null,"updateDate":null,"commune":"Paihuano","region":"Coquimbo","latitude":"-30,126105","longitude":"-70,503157","funding":"FIC-R Región de Coquimbo 2022"},
+{"name":"Observatorio Cruz del Sur","location":"Combarbala","magnitude":"20,10","period":"31-10-2026 – 30-11-2026","bortle":"5","state":"Fuera de línea","instrument":"TESS-W","ambient":null,"sky":null,"lastMagnitude":null,"update":"01-12-2026, 03:27","updateDate":"2026-12-01T06:27:38.701Z","commune":"Combarbala","region":"Coquimbo","latitude":"-31,20118","longitude":"-71,000633","funding":"FIC-R Región de Coquimbo 2022"},
+{"name":"Observatorio Desierto Cósmico","location":"Tierra Amarilla","magnitude":"21,62","period":"31-10-2026 – 30-11-2026","bortle":"2","state":"En línea","instrument":"TESS-4C","ambient":"33,43","sky":"-1,92","lastMagnitude":"7,51","update":"01-12-2026, 16:49","updateDate":"2026-12-01T19:49:13.763Z","commune":"Tierra Amarilla","region":"Atacama","latitude":"-27,565572","longitude":"-70,011712","funding":"FIC-R Región de Coquimbo 2022"},
+{"name":"Observatorio Mamalluca Tess-4C","location":"Mamalluca","magnitude":"21,50","period":"31-10-2026 – 30-11-2026","bortle":"3","state":"Fuera de línea","instrument":"TESS-4C","ambient":null,"sky":null,"lastMagnitude":null,"update":"07-11-2026, 05:44","updateDate":"2026-11-07T08:44:43.632Z","commune":"Vicuña","region":"Coquimbo","latitude":"-29,990158","longitude":"-70,685307","funding":"FIC-R Región de Coquimbo 2022"},
+{"name":"Observatorio Nómade Tess-4C","location":"Alcohuaz","magnitude":"10,90","period":"01-10-2026 – 31-10-2026","bortle":"8","state":"Fuera de línea","instrument":"TESS-4C","ambient":null,"sky":null,"lastMagnitude":null,"update":null,"updateDate":null,"commune":"Paihuano","region":"Coquimbo","latitude":"-30,216455","longitude":"-70,496292","funding":"FIC-R Región de Coquimbo 2022"},
+{"name":"Observatorio Nómade Tess-W","location":"Alcohuaz","magnitude":"21,15","period":"01-10-2026 – 31-10-2026","bortle":"4","state":"Fuera de línea","instrument":"TESS-W","ambient":null,"sky":null,"lastMagnitude":null,"update":"13-06-2026, 23:18","updateDate":"2026-06-14T03:18:46.000Z","commune":"Paihuano","region":"Coquimbo","latitude":"-30,216455","longitude":"-70,496292","funding":"FIC-R Región de Coquimbo 2022"},
+{"name":"Observatorio Polvo de Estrellas","location":"Vicuña","magnitude":"17,22","period":"01-10-2026 – 31-10-2026","bortle":"8","state":"Fuera de línea","instrument":"TESS-W","ambient":null,"sky":null,"lastMagnitude":null,"update":"15-08-2026, 06:13","updateDate":"2026-08-15T10:13:39.000Z","commune":"Vicuña","region":"Coquimbo","latitude":"-30,027004","longitude":"-70,724348","funding":"FIC-R Región de Coquimbo 2022"},
+{"name":"Observatorio Solaris","location":"Rivadavia","magnitude":"21,07","period":"31-10-2026 – 30-11-2026","bortle":"4","state":"En línea","instrument":"TESS-W","ambient":"0","sky":"0","lastMagnitude":null,"update":"01-12-2026, 16:49","updateDate":"2026-12-01T19:49:52.587Z","commune":"Paihuano","region":"Coquimbo","latitude":"-29,985083","longitude":"-70,546736","funding":"FIC-R Región de Coquimbo 2022"},
+{"name":"Observatorio Valle del Sol","location":"Carén","magnitude":"0,00","period":"01-10-2026 – 31-10-2026","bortle":"8","state":"Fuera de línea","instrument":"TESS-W","ambient":null,"sky":null,"lastMagnitude":null,"update":"18-06-2026, 11:23","updateDate":"2026-06-18T15:23:29.000Z","commune":"Monte Patria","region":"Coquimbo","latitude":"-30,851124","longitude":"-70,771375","funding":"FIC-R Región de Coquimbo 2022"},
+{"name":"Organización Astroturismo","location":"Quebrada de Cárcamo","magnitude":"20,68","period":"31-10-2026 – 30-11-2026","bortle":"4","state":"En línea","instrument":"TESS-W","ambient":"30,31","sky":"5,65","lastMagnitude":"7,75","update":"01-12-2026, 16:49","updateDate":"2026-12-01T19:49:26.822Z","commune":"Illapel","region":"Coquimbo","latitude":"-31,60066","longitude":"-71,055395","funding":"FIC-R Región de Coquimbo 2022"},
+{"name":"Parque Fray Jorge","location":"Parque Fray Jorge","magnitude":"0,00","period":"01-10-2026 – 31-10-2026","bortle":"8","state":"Fuera de línea","instrument":"TESS-W","ambient":null,"sky":null,"lastMagnitude":null,"update":"30-11-2026, 18:00","updateDate":"2026-11-30T21:00:54.885Z","commune":"Ovalle","region":"Coquimbo","latitude":"-30,658225","longitude":"-71,664438","funding":"FIC-R Región de Coquimbo 2022"},
+{"name":"Pircas de Arboleda","location":"Chalinguita","magnitude":"19,74","period":"31-10-2026 – 30-11-2026","bortle":"5","state":"En línea","instrument":"TESS-W","ambient":"33,27","sky":"12,15","lastMagnitude":"7,71","update":"01-12-2026, 16:49","updateDate":"2026-12-01T19:49:41.464Z","commune":"Salamanca","region":"Coquimbo","latitude":"-31,737447","longitude":"-70,959565","funding":"FIC-R Región de Coquimbo 2022"},
+{"name":"Refugio Maricunga","location":"Parque Nacional Nevado Tres Cruces","magnitude":"21,68","period":"31-10-2026 – 30-11-2026","bortle":"2","state":"Fuera de línea","instrument":"TESS-4C","ambient":null,"sky":null,"lastMagnitude":null,"update":"26-11-2026, 08:49","updateDate":"2026-11-26T11:49:55.246Z","commune":"Copiapó","region":"Atacama","latitude":"-27,080324","longitude":"-69,175829","funding":"FIC-R Región de Coquimbo 2022"},
+{"name":"Sherpa Expediciones","location":"Illapel","magnitude":"17,68","period":"31-10-2026 – 30-11-2026","bortle":"8","state":"En línea","instrument":"TESS-W","ambient":"26,99","sky":"19,95","lastMagnitude":"7,75","update":"01-12-2026, 16:49","updateDate":"2026-12-01T19:49:29.016Z","commune":"Illapel","region":"Coquimbo","latitude":"-31,633073","longitude":"-71,165429","funding":"FIC-R Región de Coquimbo 2022"},
+{"name":"Universidad de Atacama - Astronomía","location":"Copiapó","magnitude":"7,51","period":"01-10-2026 – 31-10-2026","bortle":"8","state":"Fuera de línea","instrument":"TESS-4C","ambient":null,"sky":null,"lastMagnitude":null,"update":null,"updateDate":null,"commune":"Copiapó","region":"Atacama","latitude":"-27,356622","longitude":"-70,353476","funding":"FIC-R Región de Coquimbo 2022"},
+{"name":"Universidad de Atacama - Centro de Investigaciones Costeras","location":"Bahia Inglesa","magnitude":"20,25","period":"31-10-2026 – 30-11-2026","bortle":"5","state":"En línea","instrument":"TESS-4C","ambient":"31,39","sky":"10,58","lastMagnitude":"7,44","update":"01-12-2026, 16:49","updateDate":"2026-12-01T19:49:14.648Z","commune":"Caldera","region":"Atacama","latitude":"-27,13719","longitude":"-70,906171","funding":"FIC-R Región de Coquimbo 2022"},
+{"name":"Universidad de Concepción","location":"Concepción","magnitude":"17,49","period":"31-10-2026 – 30-11-2026","bortle":"8","state":"En línea","instrument":"TESS-W","ambient":"41,86","sky":"5,64","lastMagnitude":null,"update":"01-12-2026, 16:49","updateDate":"2026-12-01T19:49:16.623Z","commune":"Concepción","region":"Biobío","latitude":"-36,832675","longitude":"-73,033357","funding":"ESO Comité Mixto-Gobierno de Chile 2021"},
+{"name":"Universidad de La Serena","location":"La Serena","magnitude":"18,48","period":"31-10-2026 – 30-11-2026","bortle":"7","state":"Fuera de línea","instrument":"TESS-4C","ambient":null,"sky":null,"lastMagnitude":null,"update":"06-11-2026, 03:53","updateDate":"2026-11-06T06:53:29.043Z","commune":"La Serena","region":"Coquimbo","latitude":"-29,915774","longitude":"-71,241866","funding":"FIC-R Región de Coquimbo 2022"}]
+  </script>
+  <script>
+    const byId = id => document.getElementById(id)
+    const data = JSON.parse(byId('station-data').textContent)
+    const form = byId('filters')
+    const controls = form.elements
+    const filterKeys = ['region', 'state', 'bortle', 'instrument']
+    const exportMenu = byId('export')
+    const exportTrigger = byId('export-trigger')
+    const csvButton = byId('export-csv')
+    const pdfButton = byId('export-pdf')
+    const table = document.querySelector('table')
+    const sorts = [...table.querySelectorAll('button[data-key]')]
+    const collator = new Intl.Collator('es-CL', { numeric: true, sensitivity: 'base' })
+    const numberKeys = new Set(['magnitude', 'bortle', 'ambient', 'sky', 'lastMagnitude', 'latitude', 'longitude'])
+    const normalize = value => (value ?? '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+    const number = value => Number(value.replace(',', '.').replace('−', '-'))
+    let sortKey = 'name'
+    let ascending = true
+
+    function sortValue(row) {
+      if (sortKey === 'update') return row.updateDate
+      if (sortKey === 'period') return row.period?.split(' – ').map(date => date.split('-').reverse().join('-')).join('/') ?? null
+      return row[sortKey]
+    }
+
+    function ownText(element, className, value) {
+      const node = document.createElement(element)
+      if (className) node.className = className
+      node.textContent = value ?? ''
+      return node
+    }
+
+    function getVisibleRows() {
+      const query = normalize(controls.query.value).trim()
+      return data.filter(row => {
+        const matchesQuery = [row.name, row.location, row.commune].some(value => normalize(value).includes(query))
+        return matchesQuery && filterKeys.every(key => !controls[key].value || row[key] === controls[key].value)
+      }).sort((a, b) => {
+        const left = sortValue(a)
+        const right = sortValue(b)
+        if (left == null || right == null) return Number(left == null) - Number(right == null)
+        const comparison = numberKeys.has(sortKey) ? number(left) - number(right) : collator.compare(left, right)
+        return ascending ? comparison : -comparison
+      })
+    }
+
+    function render() {
+      const rows = getVisibleRows()
+      byId('clear-filters').hidden = !controls.query.value.trim() && !filterKeys.some(key => controls[key].value)
+      csvButton.disabled = pdfButton.disabled = rows.length === 0
+      const magnitudes = rows.filter(row => row.magnitude !== null)
+      const period = magnitudes[0]?.period
+      const commonPeriod = Boolean(period && magnitudes.every(row => row.period === period))
+      byId('reference-period').textContent = commonPeriod ? 'Compartido' : magnitudes.some(row => row.period) ? 'Varía por estación' : 'Sin datos'
+      byId('results').textContent = rows.length === 1 ? '1 resultado' : `${rows.length} resultados`
+      const output = document.createDocumentFragment()
+      for (const row of rows) {
+        const tr = document.createElement('tr')
+        const station = ownText('th', 'stub', '')
+        station.scope = 'row'
+        station.append(ownText('span', 'station-name', row.name))
+        if (row.location) station.append(ownText('span', 'location', row.location))
+        tr.append(station)
+        for (const {dataset: {key}} of sorts.slice(1)) {
+          const classes = [numberKeys.has(key) ? 'number' : '', ['magnitude', 'state', 'ambient', 'commune'].includes(key) ? 'edge' : '', key === 'magnitude' ? 'magnitude' : '', key === 'period' ? 'period' : '', row[key] === null ? 'missing' : ''].filter(Boolean).join(' ')
+          const cell = ownText('td', classes, row[key] ?? 'Sin datos')
+          if (key === 'bortle' && /^[1-9]$/.test(row.bortle)) {
+            const dot = ownText('span', `dot bortle-${row.bortle}`)
+            dot.setAttribute('aria-hidden', 'true')
+            cell.prepend(dot)
+          }
+          if (key === 'state' && ['En línea', 'Fuera de línea'].includes(row.state)) {
+            const dot = ownText('span', row.state === 'En línea' ? 'dot online' : 'dot offline')
+            dot.setAttribute('aria-hidden', 'true')
+            cell.prepend(dot)
+          }
+          if (key === 'update' && row.updateDate) {
+            const time = ownText('time', '', row.update)
+            time.dateTime = row.updateDate
+            cell.replaceChildren(time)
+          }
+          tr.append(cell)
+        }
+        output.append(tr)
+      }
+      if (!rows.length) {
+        const tr = document.createElement('tr')
+        const cell = ownText('td', 'empty', '')
+        cell.colSpan = sorts.length
+        cell.append(ownText('span', '', 'No hay coincidencias. Cambia o limpia los filtros.'))
+        tr.append(cell)
+        output.append(tr)
+      }
+      byId('stations').replaceChildren(output)
+      sorts.forEach(button => {
+        const active = button.dataset.key === sortKey
+        if (active) button.parentElement.setAttribute('aria-sort', ascending ? 'ascending' : 'descending')
+        else button.parentElement.removeAttribute('aria-sort')
+        button.querySelector('.sort').textContent = active ? ascending ? '↑' : '↓' : '↕'
+      })
+    }
+
+    for (const key of filterKeys) {
+      const values = [...new Set(data.map(row => row[key]).filter(Boolean))].sort(collator.compare)
+      for (const value of values) controls[key].add(new Option(value, value))
+    }
+    const latest = data.reduce((previous, row) => row.updateDate && (!previous || row.updateDate > previous.updateDate) ? row : previous, null)
+    if (latest) {
+      const time = ownText('time', '', latest.update)
+      time.dateTime = latest.updateDate
+      byId('latest-update').replaceChildren(time)
+    } else byId('latest-update').textContent = 'Sin datos'
+    byId('total').textContent = data.length
+    form.addEventListener('submit', event => event.preventDefault())
+    form.addEventListener('input', render)
+    form.addEventListener('reset', () => requestAnimationFrame(() => {
+      render()
+      controls.query.focus()
+    }))
+
+    const csvColumns = [
+      ['name', 'Institución o punto'], ['location', 'Localidad'], ['magnitude', 'Magnitud media (mag/arcsec²)'],
+      ['bortle', 'Bortle'], ['period', 'Período de magnitud media'], ['state', 'Estado'], ['instrument', 'Instrumento'],
+      ['ambient', 'Temperatura ambiente (°C)'], ['sky', 'Temperatura del cielo (°C)'],
+      ['lastMagnitude', 'Última magnitud (mag/arcsec²)'], ['update', 'Última actualización'],
+      ['commune', 'Comuna'], ['region', 'Región'], ['latitude', 'Latitud (°)'], ['longitude', 'Longitud (°)'],
+      ['funding', 'Financiamiento']
+    ]
+
+    function csvCell(value, numeric = false) {
+      if (value == null) return ''
+      // Keep Chilean decimal commas and neutralize formula prefixes in text fields.
+      if (numeric && /^[−-]?\d+(?:,\d+)?$/.test(value)) return value.replace('−', '-')
+      const text = /^(?:[\t\r\n]|\s*[=+@-])/.test(value) ? "'" + value : value
+      return '"' + text.replaceAll('"', '""') + '"'
+    }
+
+    function closeExport() {
+      exportMenu.open = false
+      exportTrigger.focus()
+    }
+
+    csvButton.addEventListener('click', () => {
+      const rows = getVisibleRows()
+      if (!rows.length) return
+      const lines = [csvColumns.map(([, label]) => csvCell(label)).join(';')]
+      for (const row of rows) lines.push(csvColumns.map(([key]) => csvCell(row[key], numberKeys.has(key))).join(';'))
+      const blob = new Blob(['\uFEFF', lines.join('\r\n') + '\r\n'], { type: 'text/csv;charset=utf-8' })
+      const href = URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      link.href = href
+      link.download = 'estaciones-iluminaconciencia.csv'
+      document.body.append(link)
+      link.click()
+      link.remove()
+      setTimeout(() => URL.revokeObjectURL(href), 1000)
+      closeExport()
+    })
+    pdfButton.addEventListener('click', () => {
+      if (!getVisibleRows().length) return
+      closeExport()
+      window.print()
+    })
+    exportMenu.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || !exportMenu.open) return
+      event.preventDefault()
+      closeExport()
+    })
+    document.addEventListener('click', event => {
+      if (exportMenu.open && !exportMenu.contains(event.target)) exportMenu.open = false
+    })
+    sorts.forEach(button => button.addEventListener('click', () => {
+      const key = button.dataset.key
+      ascending = key === sortKey ? !ascending : true
+      sortKey = key
+      render()
+    }))
+
+    const viewport = byId('stations-scroll')
+    const rail = byId('rail')
+    function syncDimensions() {
+      const range = viewport.scrollWidth - viewport.clientWidth
+      byId('rail-space').hidden = range <= 0
+      rail.firstElementChild.style.width = `${rail.clientWidth + range}px`
+      rail.scrollLeft = viewport.scrollLeft
+    }
+    function syncScroll(source, target) {
+      if (Math.abs(target.scrollLeft - source.scrollLeft) >= 1) target.scrollLeft = source.scrollLeft
+    }
+    const observer = new ResizeObserver(syncDimensions)
+    observer.observe(viewport)
+    observer.observe(table)
+    viewport.addEventListener('scroll', () => syncScroll(viewport, rail), { passive: true })
+    rail.addEventListener('scroll', () => syncScroll(rail, viewport), { passive: true })
+    render()
+  </script>
+</body>
+</html>
