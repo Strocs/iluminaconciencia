@@ -32,7 +32,7 @@ export function HeroRuntime({ children }: { children: ReactNode }) {
     <section
       id="hero"
       ref={rootRef}
-      className="group/hero relative min-h-[400lvh] portrait:min-h-[300lvh]"
+      className="group/hero relative motion-safe:min-h-[400lvh] motion-safe:portrait:min-h-[300lvh]"
       aria-labelledby="hero-title"
     >
       <div className="h-lvh motion-safe:sticky motion-safe:top-0">{children}</div>
