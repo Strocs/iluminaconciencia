@@ -66,3 +66,25 @@ Los ejemplos de creación y uso están en la [guía de rutas](guides/adding-rout
 La función [`cn()`](../app/_utils/cn.ts) combina clases condicionales con `clsx` y resuelve conflictos entre utilidades de Tailwind con `tailwind-merge`, dando prioridad a la última clase incompatible. Por ejemplo, `cn('px-4', { 'px-6': true })` devuelve `'px-6'`. Las utilidades de un único consumidor permanecen junto a él.
 
 Las consultas y los tiempos de caché se describen en [Datos y revalidación](guides/data-and-revalidation.md). El webhook y la extensión de endpoints tienen su propia [guía de la API](guides/api.md). Los archivos públicos del cielo conservan su atribución en `public/hero/CREDITS.txt` y `public/hero/source.json`.
+
+## Ejemplo: añadir una aclaración sin gestionar el foco en la página
+
+Para explicar un término sin salir de una página de contenido, [`InfoPopover`](../app/_components/InfoPopover.tsx) aporta el botón, el panel y la navegación por teclado. La página puede seguir siendo un componente de servidor: solo proporciona el término y su explicación.
+
+```tsx
+import { InfoPopover } from '@/_components/InfoPopover'
+
+// Dentro del contenido de la página:
+<InfoPopover trigger="Escala de Bortle" label="Qué mide la escala de Bortle">
+  <p>Clasifica la oscuridad del cielo nocturno en nueve niveles.</p>
+</InfoPopover>
+```
+
+**Recorrido con teclado:** `Tab` lleva el foco al botón «Escala de Bortle». Al abrirlo con `Enter`, el foco pasa al botón «Cerrar explicación». Desde el panel, `Escape` lo cierra y devuelve el foco a «Escala de Bortle»; el siguiente `Tab` continúa desde ese término, no desde el principio de la página. Editar la explicación no requiere añadir manejadores de teclado ni clases de foco.
+
+## Cuándo aumenta el alcance de un cambio
+
+- **Contenido y presentación.** Un título de página puede reutilizar `SectionHeading`. Para un destino de navegación corresponde un enlace; para una acción local, un botón. El layout interior ya aporta el `<main>`. Estas decisiones permiten publicar contenido sin definir un nuevo patrón visual o de interacción.
+- **Mapa.** Añadir un campo a una ficha es distinto de cambiar qué instrumentos representan un mismo lugar. La segunda tarea cruza reglas geográficas de servidor y selección de marcadores en el navegador; el [módulo del mapa](../app/_features/map/README.md) describe ambas responsabilidades.
+- **Portada.** Los mensajes se editan en el [catálogo de escenas](guides/extending-hero.md); coordinar una transición nueva requiere considerar también el desplazamiento y la experiencia con movimiento reducido.
+- **Noticias.** Cambiar el nombre de un campo de la API afecta al esquema; aceptar un formato HTML nuevo en el cuerpo afecta al orden de lectura, la sanitización y la presentación de medios. Las [reglas del procesador](../app/%28site%29/noticias/%5Bslug%5D/_content/README.md) explican ese segundo recorrido.

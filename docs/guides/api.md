@@ -84,6 +84,15 @@ Un `200` confirma invalidación, no regeneración completa: la siguiente lectura
 
 El servidor emite logs JSON con `event`, `requestId`, `method`, `status`, `code` y `durationMs`, además del tag cuando está validado. Los fallos de invalidación agregan el nombre y mensaje del error solo al log de servidor. Los eventos son `revalidation.completed`, `revalidation.rejected` y `revalidation.failed`. En Lambda pueden consultarse en CloudWatch Logs si el despliegue habilita su envío y permisos; el endpoint no provisiona monitoreo ni infraestructura AWS.
 
+### Traspaso al responsable de despliegue
+
+| Síntoma o decisión | Comprobación operativa |
+| --- | --- |
+| El build funciona pero la siguiente lectura falla | Identificar por separado la configuración de `API_BASE_URL` y la conectividad hacia el backend en el entorno de compilación y en el proceso que atiende peticiones. |
+| Django publicó y la página no cambió | Confirmar el dato en el endpoint de origen, el envío del tag tras confirmar la transacción y el resultado en los logs mediante `requestId`. Un `200` corresponde a la invalidación, no a una lectura exitosa posterior. |
+| La actualización depende de la instancia o de la URL de acceso | Comparar una lectura del origen con la URL pública. Identificar el adaptador de Next, si comparte caché entre réplicas y qué respuestas conserva el CDN. El repositorio no determina esa topología. |
+| Quién puede invalidar en producción | Antes de habilitar el tráfico, registrar el emisor autorizado, el control de acceso efectivo y dónde consultarlo. Comprobar tanto el acceso por el CDN como el acceso directo al origen, si existe. El handler no autentica al emisor; si hay acceso público sin restricción, acordar la protección con el responsable de Django antes de la puesta en servicio. |
+
 ### Verificación manual en el despliegue
 
 1. Poblar la caché desde portada, listado y detalle; editar una noticia en Django y enviar el POST después del commit. Comprobar el contenido desde la URL pública de CloudFront.

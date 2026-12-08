@@ -6,7 +6,7 @@ Frontend del proyecto de monitoreo y divulgación de contaminación lumínica de
 
 ### Requisitos
 
-- Node.js compatible con Next.js 16.3; se recomienda Node.js 24 LTS.
+- Node.js compatible con la versión de Next.js fijada en [`package.json`](package.json); se recomienda Node.js 24 LTS.
 - **pnpm (recomendado)**, npm o Bun como gestor de paquetes. El proyecto declara `pnpm@12.8.1` en `package.json`; si se utiliza otro gestor o versión, se recomienda actualizar el campo `packageManager` para reflejarlo.
 - Acceso a la API durante el desarrollo y el build.
 
@@ -64,6 +64,17 @@ Todo el código de la aplicación vive en `app/`. Las rutas componen la pantalla
 | `public/`          | Recursos estáticos públicos.                                                                            |
 
 Los paréntesis agrupan rutas sin aparecer en la URL y el prefijo `_` identifica carpetas privadas de implementación. Más detalles en [Arquitectura](docs/architecture.md).
+
+## Mantenimiento por tarea
+
+| Cambio | Punto de entrada | Alcance habitual |
+| --- | --- | --- |
+| Publicar una página de contenido | [Página de créditos cartográficos](app/%28site%29/creditos-cartograficos/page.tsx) · [Crear una ruta](docs/guides/adding-routes.md) | La carpeta define la URL, sin registro equivalente a `urls.py`. Una página estática no necesita consulta ni estado de React. |
+| Incluir una ruta en el menú | [`navigationItems`](app/_features/navigation/navigation.ts) | El mismo catálogo alimenta encabezado y pie. Crear la ruta no la incorpora al menú. |
+| Editar texto de portada | [Escenas del hero](docs/guides/extending-hero.md) | Los textos y destinos se configuran como datos; cambiar la secuencia de animación tiene un alcance distinto. |
+| Cambiar un endpoint del backend o su respuesta | [Consulta de artículos](app/_dal/articles/getArticles.ts) · [Esquema](app/_dal/articles/schemas/articles.ts) | La consulta define URL y caché. El esquema valida el JSON y lo adapta al modelo que recibe la pantalla. Si ese modelo no cambia, los componentes no necesitan conocer el nuevo contrato remoto. |
+| Incorporar un campo a las mediciones | [De la API a la tabla](docs/guides/data-and-revalidation.md#de-la-api-a-una-columna) | Seguir un campo desde el catálogo y distinguir su valor de la etiqueta visible. |
+| Cambiar un endpoint del frontend o investigar contenido desactualizado | [Contrato HTTP y diagnóstico operativo](docs/guides/api.md) | `route.ts` recibe peticiones HTTP; es independiente de las páginas y de las vistas del backend. |
 
 ## Guías
 
