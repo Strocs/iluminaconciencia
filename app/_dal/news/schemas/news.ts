@@ -17,12 +17,18 @@ const newsApiItemSchema = z.object({
 })
 
 export const newsResponseSchema = z.array(newsApiItemSchema).transform((items, ctx) => {
-  const nextSuffixBySlug = new Map<string, number>()
+  const visibleTitles = items.map((item) => (item.mostrar ? createSlug(item.titulo) : null))
+  const titles = new Set<string>()
+  const repeatedTitles = new Set<string>()
+  for (const title of visibleTitles) {
+    if (!title) continue
+    if (titles.has(title)) repeatedTitles.add(title)
+    titles.add(title)
+  }
 
   return items.flatMap((item, index) => {
-    if (!item.mostrar) return []
-
-    const titleSlug = createSlug(item.titulo)
+    const titleSlug = visibleTitles[index]
+    if (titleSlug === null) return []
 
     if (!titleSlug) {
       ctx.addIssue({
@@ -33,7 +39,12 @@ export const newsResponseSchema = z.array(newsApiItemSchema).transform((items, c
       return []
     }
 
-    const slug = findAvailableSlug(titleSlug, nextSuffixBySlug)
+    let slug = titleSlug
+    if (repeatedTitles.has(titleSlug)) {
+      slug = `${titleSlug}-${item.id}`
+      // A literal title owns its normalized slug; title normalization never emits consecutive hyphens.
+      if (titles.has(slug)) slug = `${titleSlug}--${item.id}`
+    }
 
     return [
       {
@@ -49,18 +60,3 @@ export const newsResponseSchema = z.array(newsApiItemSchema).transform((items, c
     ]
   })
 })
-
-function findAvailableSlug(titleSlug: string, nextSuffixBySlug: Map<string, number>) {
-  let slug = titleSlug
-  let nextSuffix = nextSuffixBySlug.get(titleSlug) ?? 2
-
-  while (nextSuffixBySlug.has(slug)) {
-    slug = `${titleSlug}-${nextSuffix}`
-    nextSuffix += 1
-  }
-
-  nextSuffixBySlug.set(titleSlug, nextSuffix)
-  nextSuffixBySlug.set(slug, 2)
-
-  return slug
-}

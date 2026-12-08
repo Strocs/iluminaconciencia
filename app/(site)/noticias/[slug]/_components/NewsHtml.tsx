@@ -23,7 +23,8 @@ export function NewsHtml({ nodes, excludedImageUrl }: { nodes: NewsNode[]; exclu
     switch (node.tag) {
       case 'a':
         if (node.attributes.href) {
-          Object.assign(attributes, { target: node.attributes.target ?? '_blank', rel: 'noopener noreferrer' })
+          attributes.rel = 'noopener noreferrer'
+          if (!node.attributes.target && !node.attributes.href.startsWith('#')) attributes.target = '_blank'
         }
         break
       case 'img': {

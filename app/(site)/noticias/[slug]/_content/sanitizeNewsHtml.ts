@@ -58,7 +58,8 @@ export function sanitizeNewsHtml(sourceHtml: string, baseUrl: string): NewsNode[
         if (commonAttributes.has(name) || tagAttributes[node.name]?.includes(name)) attributes[name] = value
       }
       if (node.name === 'a') {
-        const href = getNewsContentUrl(node.attribs.href, baseUrl)
+        const sourceHref = node.attribs.href?.trim()
+        const href = sourceHref?.startsWith('#') ? sourceHref : getNewsContentUrl(sourceHref, baseUrl)
         if (href) attributes.href = href
         if (['_blank', '_self'].includes(node.attribs.target)) attributes.target = node.attribs.target
         if (attributes.target === '_blank') attributes.rel = 'noopener noreferrer'

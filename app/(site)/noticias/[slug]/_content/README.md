@@ -2,7 +2,7 @@
 
 `parseNewsContent(sourceHtml, baseUrl)` returns a safe source tree (`nodes`) and reading associations (`segments`). It does not choose columns, sticky positioning, or resource heights.
 
-The detail consumer supplies only `News.body`, mapped from the API's `cuerpo`, as HTML input. The configured API origin is the URL resolution base; there is no per-record source-page URL or snapshot content metadata. Parsing and sanitization rules remain unchanged.
+The detail consumer supplies only `News.body`, mapped from the API's `cuerpo`, as HTML input. The configured API origin is the URL resolution base; there is no per-record source-page URL or snapshot content metadata.
 
 ## Pipeline
 
@@ -41,7 +41,7 @@ Mixed paragraphs and links are indivisible. Figures retain their captions; parag
 
 ## Rendering boundary
 
-`NewsHtml` renders sanitized nodes without retagging. Links with an `href` preserve the sanitized source target (`_self` or `_blank`) and default to `_blank` when none is retained, with `rel="noopener noreferrer"`. Primary-image suppression, link-target defaults, and dimension fallbacks remain rendering policies, not invented parser attributes.
+`NewsHtml` renders sanitized nodes without retagging. Links with an `href` preserve the sanitized source target (`_self` or `_blank`) and default to `_blank` for non-fragment destinations when none is retained, with `rel="noopener noreferrer"`. Fragment-only links stay on the article by default. Relative references, including filenames and host-like text without a scheme, resolve against the configured API origin without inferring HTTPS or checking resource existence. Primary-image suppression, link-target defaults, and dimension fallbacks remain rendering policies, not invented parser attributes.
 
 `createNewsLayout` projects each segment into `opening`, `before`, `media`, and `after` groups without mutating the canonical tree. Leading media-only segments join the first narrative interval in this presentation projection, not in the parser. Their opening resources appear above that interval's closing resources in the right rail; media-only articles remain unchanged. Ancestor wrappers retain their tags; when split across layout fragments, their HTML IDs appear only on the first fragment. Consecutive resources retain their intervening spacing. Suppressing the primary image removes only its presentation copy, not the parser node or unrelated caption text.
 

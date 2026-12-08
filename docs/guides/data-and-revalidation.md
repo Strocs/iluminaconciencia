@@ -32,8 +32,8 @@ El DAL consulta `noticias/?format=json` y usa el schema de Zod en `app/_dal/news
 - **Eventos:** `POST /api/revalidate` permite expirar los datos del tag `noticias` sin servir el valor anterior en la siguiente lectura. El endpoint es público y no tiene autenticación por decisión de esta etapa; ver el contrato y sus límites en la [guía de la API](api.md).
 - **Límites:** la revalidación necesita una lectura; no es un cron ni garantiza frescura semanal si la API falla. La caché en memoria puede perderse con reinicios o despliegues.
 - **Presentación:** se respeta `mostrar`, se ignora `mostrar_principal` y se ordena por fecha descendente. Home muestra las últimas 3 noticias y el sidebar las últimas 5.
-- **Identidad:** ID de la base de datos recibido en `id` desde la API, validado como entero positivo obligatorio; URL con título normalizado sin timestamp. Las colisiones entre noticias visibles se resuelven en orden de respuesta con sufijos incrementales `-2`, `-3`, etc., saltando los slugs ya ocupados, sin solicitudes adicionales. Cambiar el título o el orden de entrada puede reasignar slugs existentes. Las URLs anteriores con timestamp no tienen redirección.
-- **Contenido y fechas:** el detalle procesa únicamente `cuerpo` con la sanitización existente. Los enlaces relativos usan el origen configurado de la API, sin inventar URLs de detalle. La fecha conserva el offset recibido; el DAL entrega también `publishedAtLabel` con el formato visible existente, sin convertir de nuevo su hora chilena ni agregar un polyfill.
+- **Identidad y URL:** un título visible único usa su slug normalizado. Si varias noticias visibles producen el mismo slug, todas incorporan su ID: `eclipse-7` y `eclipse-31`, sin depender del orden o la fecha. Si existe también el título literal «Eclipse 31», este conserva `eclipse-31` y la homónima con ID 31 usa `eclipse--31`. El detalle compara la ruta completa con el catálogo cacheado; no interpreta un número final como ID ni consulta un endpoint individual. Al cambiar títulos o visibilidad pueden cambiar las URLs. No hay redirecciones para los slugs anteriores.
+- **Contenido y fechas:** el detalle procesa únicamente `cuerpo` con la sanitización existente. Las referencias relativas se resuelven contra el origen de la API sin inferir dominios: `foto.jpg` y `www.ejemplo.cl/nota` son rutas relativas. Un enlace `#tema` permanece en la noticia y no abre otra pestaña por defecto. No se comprueba la existencia del destino. La fecha conserva el offset recibido; el DAL entrega también `publishedAtLabel` con el formato visible existente, sin convertir de nuevo su hora chilena ni agregar un polyfill.
 
 Los errores HTTP, timeouts y respuestas inválidas se propagan: no se sustituyen por una lista vacía ni por un snapshot.
 
@@ -61,6 +61,8 @@ El DAL [`getInstruments.ts`](../../app/_dal/points/getInstruments.ts) consulta `
 
 La consulta individual espera una lista de un solo elemento con el mismo ID y devuelve `null` ante `404`. Cada lectura usa `cacheLife('hours')`: 5 minutos de reutilización en el router cliente, revalidación en segundo plano a partir de 1 hora y expiración a partir de 1 día. El timeout de la API es de 10 segundos. Los tags son independientes y no están habilitados en el webhook público.
 
+En el catálogo consultado, `status_display` contiene `ON` u `OFF` y los tres campos de telemetría (`last_magnitude`, `last_ambient_temperature`, `last_sky_temperature`) contienen números JSON o `null`. Son valores observados, no una enumeración garantizada: `OPTIONS` no publica el esquema de respuesta. El DAL conserva el estado como texto; no interpreta cadenas numéricas como lecturas.
+
 ## Instrumentos: rutas de detalle
 
 Las fichas usan `/medicion/<instrumento>/<punto>`: `tess-w` o `tess-4c` seguido del nombre del catálogo en minúsculas, sin tildes y separado por guiones. El mapa y la tabla construyen sus enlaces con la misma regla que usa la ficha. El ID `stars…` no forma parte de la URL y las rutas anteriores no redirigen.
@@ -71,6 +73,8 @@ La ficha resuelve la ruta con el catálogo y consulta los datos ampliados con `g
 
 ## Tabla de medición
 
+El catálogo y el detalle conservan `last_magnitude: 0` como número. La tabla muestra ese cero y lo incluye en la exportación; la ficha omite la última magnitud cuando vale cero. Una temperatura de cero sigue siendo una lectura válida en ambas vistas.
+
 La tabla de `/medicion/tabla-de-datos` usa una sola lectura de `getInstruments()`, sin consultas por fila, paginación ni datos de demostración. Si el catálogo falla, se muestra un mensaje de error; una lista válida sin instrumentos muestra «No hay puntos de medición disponibles». Los campos sin valor de un punto real se muestran como «Sin datos».
 
 «Localidad» corresponde a `location` y «Comuna» a `commune`. «Magnitud media» es la etiqueta de la tabla para `median_magnitude`: se presenta con dos decimales, sin recalcularla ni atribuirle una fórmula. La tabla conserva también el cero cuando el catálogo lo informa; la ficha y el mapa mantienen su tratamiento actual de ese valor. El período se presenta una sola vez si todas las magnitudes mostradas comparten el mismo intervalo válido; en otro caso, se indica junto a cada magnitud. La última actualización se presenta en hora de Chile continental.
@@ -78,6 +82,14 @@ La tabla de `/medicion/tabla-de-datos` usa una sola lectura de `getInstruments()
 El orden inicial es alfabético por institución. Los encabezados alternan el sentido del orden y los datos ausentes quedan al final en ambos sentidos. La búsqueda por institución, localidad o comuna ignora las tildes y se combina con los filtros de región, instrumento, estado y Bortle. Los filtros encabezan la barra lateral, antes de las últimas noticias y artículos. En pantallas estrechas, el botón «Filtros» junto al contador abre ese mismo panel. El contador indica cuántos puntos coinciden del total; «Sin coincidencias» no implica un fallo del catálogo. «Limpiar filtros» conserva el orden vigente.
 
 Las 15 columnas se muestran en una sola tabla agrupada. Las coordenadas, el financiamiento y la telemetría disponible en el catálogo (`last_magnitude`, `last_ambient_temperature`, `last_sky_temperature`) están siempre visibles como columnas, sin un selector adicional. La página conserva su desplazamiento vertical natural. Si hay desbordamiento horizontal, se muestra una sola barra nativa al pie de la tabla. La barra se mantiene en el borde inferior de la ventana mientras la tabla se desplaza por ella y queda debajo de la última fila al llegar al final. La posición se sincroniza con el desplazamiento horizontal de la tabla por gesto táctil o teclado. La columna de institución permanece fija al desplazarse horizontalmente cuando el ancho disponible lo permite. La tabla no presenta series históricas ni conteos de registros.
+
+### De la API a una columna
+
+La temperatura ambiente ilustra qué cambia al ampliar un contrato y qué permanece local a la pantalla:
+
+1. **Entrada del backend.** En [`getInstruments.ts`](../../app/_dal/points/getInstruments.ts), `telemetrySchema` lee `last_ambient_temperature` y entrega `ambientTemperature`. Un cambio de nombre en el JSON se resuelve aquí si se conserva el mismo dato de salida. Para una transición entre versiones del backend, acordar primero desde cuándo estará disponible el campo y qué significa su ausencia.
+2. **Fila de presentación (servidor).** [`MeasurementCatalog`](../../app/%28site%29/medicion/tabla-de-datos/_components/MeasurementCatalog.tsx) obtiene el catálogo. [`prepareMeasurementRows`](../../app/%28site%29/medicion/tabla-de-datos/_utils/prepare-measurement-rows.ts) conserva el número y prepara `labels.ambientTemperature` con formato regional. El [tipo de fila](../../app/%28site%29/medicion/tabla-de-datos/_utils/measurement-row.ts) expresa ambos usos; una etiqueta redondeada no sustituye al valor numérico.
+3. **Uso en el navegador.** [`MeasurementComparison`](../../app/%28site%29/medicion/tabla-de-datos/_components/MeasurementComparison.tsx) coordina la interacción; [`MeasurementTable`](../../app/%28site%29/medicion/tabla-de-datos/_components/MeasurementTable.tsx) presenta las filas. Para una columna nueva, decidir si participa en [orden o filtros](../../app/%28site%29/medicion/tabla-de-datos/_utils/measurement-table.ts) y en la [exportación](../../app/%28site%29/medicion/tabla-de-datos/_utils/measurement-export.ts). Cambiar solo la etiqueta visible no implica cambiar el contrato de la API.
 
 ## Mapa: agrupaciones procesadas en servidor
 
