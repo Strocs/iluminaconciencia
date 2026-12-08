@@ -1,7 +1,5 @@
 import 'server-only'
-import type { getInstruments } from './getInstruments'
-
-type Instrument = Awaited<ReturnType<typeof getInstruments>>[number]
+import type { Instrument } from './getInstruments'
 
 export function getInstrumentRoutes(instruments: Instrument[]) {
   const routes = new Map<

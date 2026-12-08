@@ -1,5 +1,6 @@
 import 'server-only'
 import { cacheLife } from 'next/cache'
+import { formatStationLocation } from '@/_dal/points/formatStationLocation'
 import { getInstruments } from '@/_dal/points/getInstruments'
 import { getInstrumentRoutes } from '@/_dal/points/instrumentRoutes'
 import { sqcDemoMarks } from '../sqc-demo'
@@ -82,21 +83,6 @@ async function prepareMapData(marks: MapMark[], toleranceMeters: number) {
     pointCount: marks.filter((mark) => mark.instrumentType !== 'SQC').length,
     demoCount: marks.filter((mark) => mark.instrumentType === 'SQC').length
   }
-}
-
-const placeNameComparison = new Intl.Collator('es-CL', { sensitivity: 'base' })
-
-function formatStationLocation({ location, commune, region }: Awaited<ReturnType<typeof getInstruments>>[number]) {
-  const regionName = region?.trim().replace(/^regi[oó]n de\s+/i, '')
-  const normalizedRegion = regionName?.replace(/^acatama$/i, 'Atacama').replace(/^valpara[ií]so$/i, 'Valparaíso')
-  const parts: string[] = []
-
-  for (const rawName of [location, commune, normalizedRegion]) {
-    const name = rawName?.trim()
-    if (name && !parts.some((part) => placeNameComparison.compare(part, name) === 0)) parts.push(name)
-  }
-
-  return parts.join(', ') || null
 }
 
 export async function getMapData() {

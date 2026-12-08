@@ -2,15 +2,11 @@
 
 import type { RefObject } from 'react'
 import { Button } from '@/_components/Button'
+import { getMeasurementPeriod } from '@/_dal/points/getMeasurementPeriod'
 import { getBortleClass } from '@/_features/bortle/lookup'
 import { cn } from '@/_utils/cn'
 import type { MapMark } from '../types'
 import { MapPanelScrollArea } from './MapPanelScrollArea'
-
-const measurementDateFormat = new Intl.DateTimeFormat('es-CL', {
-  dateStyle: 'medium',
-  timeZone: 'America/Santiago'
-})
 
 const stationUpdateFormat = new Intl.DateTimeFormat('es-CL', {
   dateStyle: 'medium',
@@ -19,16 +15,6 @@ const stationUpdateFormat = new Intl.DateTimeFormat('es-CL', {
 })
 
 const stationStatusLabels = { ON: 'En línea', OFF: 'Fuera de línea' }
-
-function formatMeasurementPeriod(start: string | null, end: string | null) {
-  if (!start || !end) return null
-
-  const from = Date.parse(start)
-  const to = Date.parse(end)
-  if (!Number.isFinite(from) || !Number.isFinite(to) || from > to) return null
-
-  return measurementDateFormat.formatRange(from, to)
-}
 
 interface MapMarkDrawerProps {
   floating?: boolean
@@ -46,7 +32,7 @@ function MemberArticle({ mark, selected, floating }: { mark: MapMark; selected: 
   const isCamera = mark.instrumentType === 'SQC'
   const bortle = isCamera ? undefined : getBortleClass(mark.bortleLevel)
   const brightness = mark.skyBrightness
-  const period = brightness ? formatMeasurementPeriod(brightness.periodStart, brightness.periodEnd) : null
+  const period = brightness ? getMeasurementPeriod(brightness.periodStart, brightness.periodEnd)?.label : null
   const station = mark.stationInfo
   const lastUpdate = station?.lastUpdate ? Date.parse(station.lastUpdate) : NaN
 

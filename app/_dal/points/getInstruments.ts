@@ -51,12 +51,14 @@ const telemetrySchema = z
     last_sky_temperature: z.number().nullish().catch(null)
   })
   .transform((telemetry) => ({
-    lastMagnitude: telemetry.last_magnitude === 0 ? null : (telemetry.last_magnitude ?? null),
+    lastMagnitude: telemetry.last_magnitude ?? null,
     ambientTemperature: telemetry.last_ambient_temperature ?? null,
     skyTemperature: telemetry.last_sky_temperature ?? null
   }))
 
 const instrumentWithTelemetrySchema = instrumentSchema.and(telemetrySchema)
+
+export type Instrument = z.output<typeof instrumentWithTelemetrySchema>
 
 const catalogSchema = z
   .array(instrumentWithTelemetrySchema)
