@@ -69,16 +69,11 @@ export function FilterPanel({
             Filtros
           </h3>
 
-          <Button
-            as="btn"
-            data-filter-close
-            size="sm"
-            aria-label="Cerrar filtros"
-            onClick={onClose}
-            className="md:hidden"
-          >
-            Cerrar
-          </Button>
+          {mobile && (
+            <Button as="btn" data-filter-close size="sm" aria-label="Cerrar filtros" onClick={onClose}>
+              Cerrar
+            </Button>
+          )}
         </div>
         <p className="text-sm leading-snug font-light text-text">
           Ajusta los filtros o selecciona una región para verla en detalle.

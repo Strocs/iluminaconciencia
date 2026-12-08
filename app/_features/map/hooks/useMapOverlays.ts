@@ -20,6 +20,11 @@ export function useMapOverlays() {
   const filterTitleId = useId()
   const filterPanelId = useId()
   const closeFiltersForDesktop = useCallback(() => {
+    const panel = panelRef.current
+    // Transfer focus before React removes the mobile-only close button.
+    if (panel && document.activeElement === panel.querySelector('[data-filter-close]')) {
+      panel.querySelector<HTMLElement>('[role="combobox"]')?.focus({ preventScroll: true })
+    }
     setFiltersOpen(false)
   }, [])
   const mobile = useMapMobile(closeFiltersForDesktop)
