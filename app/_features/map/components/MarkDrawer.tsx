@@ -14,6 +14,12 @@ const stationUpdateFormat = new Intl.DateTimeFormat('es-CL', {
   timeZone: 'America/Santiago'
 })
 
+// Las fechas SQC son días de calendario, no instantes que se convierten a la hora local.
+const sqcObservationFormat = new Intl.DateTimeFormat('es-CL', {
+  dateStyle: 'medium',
+  timeZone: 'UTC'
+})
+
 const stationStatusLabels = { ON: 'En línea', OFF: 'Fuera de línea' }
 
 interface MapMarkDrawerProps {
@@ -48,26 +54,53 @@ function MemberArticle({ mark, selected, floating }: { mark: MapMark; selected: 
       )}
     >
       <h4 className="border-b border-border pb-3 font-body text-base leading-tight font-bold text-primary">
+        {isCamera && mark.visibility === 'public' && (
+          <svg
+            role="img"
+            aria-label="Datos públicos"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.6"
+            className="float-right mt-0.5 ml-2 size-4 text-text"
+          >
+            <title>Datos públicos</title>
+            <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+        )}
         {mark.name}
+        {isCamera && <span className="mt-1 block text-xs font-normal text-text">Datos ficticios</span>}
       </h4>
       {isCamera ? (
-        <div className="grid gap-3 border-b border-border py-4 text-sm/relaxed">
-          <p className="font-semibold text-foreground">SQC · Lorem ipsum</p>
-          <dl className="grid gap-3">
+        <dl className="grid gap-3 border-b border-border py-4 text-sm/relaxed">
+          <div>
+            <dt className="font-semibold text-foreground">Instrumento</dt>
+            <dd>{mark.instrumentType}</dd>
+          </div>
+          <div>
+            <dt className="font-semibold text-foreground">Ubicación</dt>
+            <dd>{mark.demoLocation}</dd>
+          </div>
+          <div>
+            <dt className="font-semibold text-foreground">Última observación</dt>
+            <dd>
+              <time dateTime={mark.lastObservationDate}>
+                {sqcObservationFormat.format(Date.parse(mark.lastObservationDate))}
+              </time>
+            </dd>
+          </div>
+          <div>
+            <dt className="font-semibold text-foreground">Tipo de sitio</dt>
+            <dd>{mark.siteType}</dd>
+          </div>
+          {mark.funding && (
             <div>
-              <dt className="font-semibold text-foreground">Categoría</dt>
-              <dd>Cámara de cielo completo · SQC</dd>
+              <dt className="font-semibold text-foreground">Financiamiento</dt>
+              <dd>{mark.funding}</dd>
             </div>
-            <div>
-              <dt className="font-semibold text-foreground">Ubicación aproximada</dt>
-              <dd>Lorem ipsum dolor sit amet.</dd>
-            </div>
-          </dl>
-          <p>
-            Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et
-            dolore magna aliqua.
-          </p>
-        </div>
+          )}
+        </dl>
       ) : (
         <dl className="grid gap-3 border-b border-border py-4 text-sm/relaxed">
           <div>

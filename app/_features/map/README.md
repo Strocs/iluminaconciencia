@@ -60,6 +60,14 @@ El panel de cada TESS muestra datos del catálogo: nombre, tipo, Bortle y median
 - **Imágenes y telemetría:** el panel no las presenta ni usa `getInstrumentById()`. La ficha puede mostrar una foto y últimas lecturas cuando están disponibles; no presenta series históricas.
 - **Cobertura y cantidad de mediciones:** el contrato actual no las incluye. Solo se mostrarán cuando una fuente las entregue con su periodo y significado. No se reutilizan los datos del snapshot en el panel.
 
+### Cámaras SQC de demostración
+
+`MapMark` distingue las cámaras SQC de los fotómetros TESS mediante `instrumentType`. Los diez marcadores de `sqc-demo.ts` conservan sus coordenadas ficticias en Coquimbo y La Serena. `siteType` distingue «Observatorio profesional» y «Área de la naturaleza»; cada tipo de sitio incluye registros con `visibility: 'public'` y `visibility: 'private'`.
+
+La ficha rápida identifica el punto por su nombre, indica que los datos son ficticios y muestra «Instrumento», «Ubicación», «Última observación» y «Tipo de sitio». `lastObservationDate` es una fecha de calendario (`AAAA-MM-DD`), sin hora, distinta de la última actualización informada por TESS. «Financiamiento» solo aparece cuando el registro SQC incluye ese dato ficticio; no se usan fuentes TESS.
+
+Ambas visibilidades comparten la misma ficha; solo los registros públicos muestran el icono «Datos públicos». La visibilidad es un metadato de demostración: no controla el acceso ni excluye marcadores del mapa o de los filtros.
+
 ## Límites de verificación
 
 Solo están autorizados `pnpm lint`, `pnpm typecheck` y `pnpm build`, sin tests ni navegador. La separación de las miniaturas, la expansión de las figuras, el comportamiento responsive, el teclado y la restauración de foco requieren comprobación visual y de interacción por parte del usuario; la compilación no constituye esa evidencia.
