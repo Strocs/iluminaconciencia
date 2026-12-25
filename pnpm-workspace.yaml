@@ -1,5 +1,0 @@
-allowBuilds:
-  sharp: false
-  unrs-resolver: false
-minimumReleaseAgeExclude:
-  - maplibre-gl@6.13.0
