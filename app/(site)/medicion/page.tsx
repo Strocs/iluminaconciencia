@@ -65,8 +65,10 @@ export default function MedicionPage() {
                 lugares rurales y urbanos y observar sus cambios a lo largo del tiempo.
               </p>
               <p>
-                Medir el brillo del cielo no equivale a medir únicamente luz artificial. La Luna y las nubes también
-                pueden modificar lo que registran los instrumentos: cada observación necesita su contexto.
+                El brillo del cielo nocturno resulta de la combinación de fuentes naturales y de la iluminación
+                artificial. Entre las primeras se encuentran la Luna, las estrellas, la luz zodiacal y el airglow, un
+                tenue resplandor producido en las capas superiores de la atmósfera. La nubosidad también modifica el
+                brillo observado, pudiendo atenuar la luz natural o amplificar el resplandor artificial.
               </p>
             </div>
           </MeasurementSection>
