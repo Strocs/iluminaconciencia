@@ -104,8 +104,11 @@ export default function MedicionPage() {
                 />
                 <h3 className="font-heading text-2xl text-foreground">TESS-4C</h3>
                 <p>
-                  Los TESS-4C también forman parte de los instrumentos presentes en la red. En la tabla de datos puedes
-                  identificar qué puntos utilizan este equipo y consultar su ubicación.
+                  Los fotómetros TESS-4C cuentan con cuatro canales de medición, tres de ellos con filtros, que permiten
+                  registrar el brillo del cielo en distintas bandas espectrales. La combinación de estas mediciones
+                  permite estimar las características espectrales del alumbrado artificial que contribuye al brillo del
+                  cielo nocturno. En la tabla de datos puedes identificar qué puntos utilizan este equipo y consultar su
+                  ubicación.
                 </p>
               </div>
             </div>
@@ -132,41 +135,35 @@ export default function MedicionPage() {
             </div>
           </MeasurementSection>
           <MeasurementSection id="datos" title="De la observación al dato">
-            <div className="grid items-start gap-8 md:grid-cols-2">
-              <ol className="space-y-8">
-                <li className="space-y-2">
-                  <h3 className="font-heading text-xl text-foreground">1. Observar en distintos lugares</h3>
-                  <p>
-                    Los instrumentos registran el brillo del cielo en puntos rurales y urbanos. La distribución de los
-                    nodos permite comparar observaciones de distintos entornos.
-                  </p>
-                </li>
-                <li className="space-y-2">
-                  <h3 className="font-heading text-xl text-foreground">2. Reunir las observaciones</h3>
-                  <p>
-                    El almacenamiento de las observaciones se apoya en InfluxDB, una base de datos de{' '}
-                    <InfoPopover label="Qué son las series temporales" trigger="series temporales">
-                      <p>
-                        Son registros asociados a momentos de observación. Ordenarlos en el tiempo permite seguir
-                        cambios y comparar períodos, en lugar de trabajar solo con un valor aislado.
-                      </p>
-                    </InfoPopover>{' '}
-                    y código abierto que permite organizar los volúmenes de información generados diariamente.
-                  </p>
-                </li>
-                <li className="space-y-2">
-                  <h3 className="font-heading text-xl text-foreground">3. Consultar los puntos de medición</h3>
-                  <p>
-                    La tabla de la red reúne los puntos, sus instrumentos y los valores de resumen disponibles. Cada
-                    ficha muestra información del lugar y, cuando se dispone de ellas, las últimas lecturas informadas.
-                  </p>
-                </li>
-              </ol>
-              <p className="border-l-2 border-primary pl-5">
-                La continuidad de las observaciones no significa que todos los puntos dispongan de la misma cantidad de
-                registros. Al comparar lugares, considera el período observado y los datos disponibles en cada uno.
-              </p>
-            </div>
+            <ol className="space-y-8">
+              <li className="space-y-2">
+                <h3 className="font-heading text-xl text-foreground">1. Observar en distintos lugares</h3>
+                <p>
+                  Los instrumentos registran el brillo del cielo en puntos rurales y urbanos. La distribución de los
+                  nodos permite comparar observaciones de distintos entornos.
+                </p>
+              </li>
+              <li className="space-y-2">
+                <h3 className="font-heading text-xl text-foreground">2. Reunir las observaciones</h3>
+                <p>
+                  El almacenamiento de las observaciones se apoya en InfluxDB, una base de datos de{' '}
+                  <InfoPopover label="Qué son las series temporales" trigger="series temporales">
+                    <p>
+                      Son registros asociados a momentos de observación. Ordenarlos en el tiempo permite seguir
+                      cambios y comparar períodos, en lugar de trabajar solo con un valor aislado.
+                    </p>
+                  </InfoPopover>{' '}
+                  y código abierto que permite organizar los volúmenes de información generados diariamente.
+                </p>
+              </li>
+              <li className="space-y-2">
+                <h3 className="font-heading text-xl text-foreground">3. Consultar los puntos de medición</h3>
+                <p>
+                  La tabla de la red reúne los puntos, sus instrumentos y los valores de resumen disponibles. Cada
+                  ficha muestra información del lugar y, cuando se dispone de ellas, las últimas lecturas informadas.
+                </p>
+              </li>
+            </ol>
           </MeasurementSection>
           <MeasurementSection id="interpretacion" title="Una lectura necesita contexto">
             <div className="grid gap-8 md:grid-cols-2">
