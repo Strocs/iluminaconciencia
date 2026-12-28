@@ -104,11 +104,10 @@ export default function MedicionPage() {
                 />
                 <h3 className="font-heading text-2xl text-foreground">TESS-4C</h3>
                 <p>
-                  Los fotómetros TESS-4C cuentan con cuatro canales de medición, tres de ellos con filtros, que permiten
-                  registrar el brillo del cielo en distintas bandas espectrales. La combinación de estas mediciones
-                  permite estimar las características espectrales del alumbrado artificial que contribuye al brillo del
-                  cielo nocturno. En la tabla de datos puedes identificar qué puntos utilizan este equipo y consultar su
-                  ubicación.
+                  Los fotómetros TESS-4C utilizan el mismo sensor que los TESS-W y cuentan con cuatro canales de
+                  medición, tres de ellos con filtros. La combinación de estas mediciones permite estimar las
+                  características espectrales de las luminarias que contribuyen a la contaminación lumínica. En la
+                  tabla de datos puedes identificar qué puntos utilizan este equipo y consultar su ubicación.
                 </p>
               </div>
             </div>
