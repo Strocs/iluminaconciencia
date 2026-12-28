@@ -74,8 +74,9 @@ export function ProjectContent({ teamEntry = false }: { teamEntry?: boolean }) {
                   cuidamos nuestro cielo y nuestra salud.
                 </p>
                 <p>
-                  El proyecto contempla la implementación de una red de monitoreo de la contaminación lumínica de una
-                  serie de nodos de medición que serán instalados en distintos puntos de la Región de Coquimbo.
+                  El proyecto cuenta con una red de monitoreo de la contaminación lumínica, conformada por nodos de
+                  medición instalados en distintos puntos de la Región de Coquimbo. La red se encuentra operativa y
+                  continúa ampliándose.
                 </p>
                 <p>
                   La ejecución del proyecto está a cargo de un equipo multidisciplinario formado por científicos,
@@ -134,9 +135,8 @@ export function ProjectContent({ teamEntry = false }: { teamEntry?: boolean }) {
               <div>
                 <h3 className="font-heading text-xl text-foreground">Monitoreamos el cielo</h3>
                 <p>
-                  El proyecto IluminAConCiencia tiene contemplada la instalación de más de 20 nodos de medición de la
-                  contaminación lumínica en distintos establecimientos educacionales y observatorios turísticos de la
-                  Región de Coquimbo.
+                  El proyecto IluminAConCiencia ha instalado más de 20 nodos de medición de la contaminación lumínica
+                  en distintos establecimientos educacionales y observatorios turísticos de la Región de Coquimbo.
                 </p>
                 <p className="mt-4">
                   Estos nodos están conformados por un fotómetro diseñado para la medición del brillo del cielo,
